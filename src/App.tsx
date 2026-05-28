@@ -118,21 +118,6 @@ function App() {
             }}
           />
 
-      {/* Floating utility header (e.g. CV download) */}
-      <header
-        className="fixed top-0 left-0 w-full z-50 pointer-events-none py-6"
-      >
-        <div className="container flex justify-end">
-          <div className="pointer-events-auto flex-shrink-0 hidden md-flex">
-            <a
-              href={portfolioData.personal.resumeUrl}
-              className="inline-flex items-center justify-center bg-dark-60 border border-white-08 hover-border-white-20 hover-bg-dark-80 text-white text-xs font-bold tracking-wide rounded-full px-5 py-3-5 shadow-lg backdrop-blur-md transition-all duration-300 clickable font-heading"
-            >
-              Download CV
-            </a>
-          </div>
-        </div>
-      </header>
 
       {/* 1. HERO SECTION */}
       <section

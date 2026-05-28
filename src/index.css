@@ -271,12 +271,13 @@ input:focus, textarea:focus {
   .sm-inline { display: inline !important; }
 }
 
+.hidden { display: none !important; }
+
 @media (min-width: 768px) {
   .md-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .md-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .md-flex-row { flex-direction: row !important; }
   .md-flex { display: flex !important; }
-  .hidden { display: none !important; }
   .md-block { display: block !important; }
   .md-col-span-2 { grid-column: span 2 / span 2 !important; }
   .md-line-clamp-none {

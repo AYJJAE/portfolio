@@ -202,19 +202,6 @@ function App() {
             >
               <span>Get in Touch</span>
             </button>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, behavior: 'instant' });
-                setCurrentPage('informal');
-              }}
-              className="btn btn-secondary clickable w-full sm-w-auto px-6 text-violet-400 hover-border-white-20 transition-all duration-300"
-              style={{
-                borderColor: 'rgba(139, 92, 246, 0.3)',
-                background: 'rgba(139, 92, 246, 0.05)',
-              }}
-            >
-              <span>INFORMAL</span>
-            </button>
           </motion.div>
         </div>
       </section>

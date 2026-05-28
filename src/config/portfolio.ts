@@ -1,0 +1,356 @@
+export interface Skill {
+  name: string;
+  level: number; // 0 to 100
+  iconName?: string; // name of Lucide icon to use
+  inProgress?: boolean;
+}
+
+export interface SkillCategory {
+  title: string;
+  skills: Skill[];
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  longDescription?: string;
+  tags: string[];
+  category: 'all' | 'web' | 'design' | 'tools';
+  githubUrl?: string;
+  demoUrl?: string;
+  image?: string; // Fallback to auto-generated background if not provided
+  isPeak?: boolean;
+}
+
+export interface Experience {
+  id: string;
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  description: string[];
+}
+
+export interface Competition {
+  event: string;
+  placement: string;
+  level: string;
+  year: string;
+  prize?: string;
+}
+
+export interface PortfolioData {
+  personal: {
+    name: string;
+    title: string;
+    highlightTitle: string; // The colored text part
+    subTitle: string;
+    extraSubTitle: string;
+    bio: string;
+    aboutParagraphs: string[];
+    email: string;
+    resumeUrl: string;
+    avatarUrl: string;
+    stats: { label: string; value: string }[];
+  };
+  skills: SkillCategory[];
+  projects: Project[];
+  experience: Experience[];
+  competitions: Competition[];
+  socials: {
+    github?: string;
+    linkedin?: string;
+    twitter?: string;
+    email?: string;
+  };
+}
+
+export const portfolioData: PortfolioData = {
+  personal: {
+    name: "Aarya Joshi",
+    title: "I build things that sounded",
+    highlightTitle: "impossible till yesterday.",
+    subTitle: "Meet Aarya Joshi — a student, builder, and future engineer driven by ambitious ideas and late-night innovation. Working across AI, software, hardware, VLSI, cybersecurity, and sustainability tech, he enjoys transforming futuristic concepts into real, working systems. Most of his projects begin with a single thought:",
+    extraSubTitle: "Wait… what if we actually made this?",
+    bio: "I specialize in crafting premium web applications that blend clean code, strict TypeScript safety, and butter-smooth microinteractions.",
+    aboutParagraphs: [
+      "Hello! I am a passionate creative developer focused on crafting highly interactive, responsive, and functional web applications. I bridge the gap between complex engineering architectures and visual design aesthetics.",
+      "Over the past few years, I have built interfaces for dashboards, decentralized applications, and responsive design systems. I believe that digital experiences should not only work flawlessly, but also delight users through subtle, intentional microinteractions.",
+      "When I'm not coding, I'm exploring generative design, studying user behavior, or reading about the latest advances in frontend technologies."
+    ],
+    email: "aarya@example.com",
+    resumeUrl: "#", // Add resume URL or link here
+    avatarUrl: "/pfp.jpeg",
+    stats: [
+      { label: "Years Experience", value: "4+" },
+      { label: "Completed Projects", value: "24+" },
+      { label: "Active Clients", value: "8+" },
+      { label: "Lines of Code", value: "120K+" }
+    ]
+  },
+  skills: [
+    {
+      title: "Software & Web Development",
+      skills: [
+        { name: "Programming (C, C++, C#, Java, Python)", level: 90 },
+        { name: "App Development (Flutter & React)", level: 90 },
+        { name: "Website Creation & Design", level: 90 },
+        { name: "Game Development (Unreal Engine 5 & Unity)", level: 90 },
+        { name: "Network Designing & Architecture", level: 90, inProgress: true }
+      ]
+    },
+    {
+      title: "3D Animation & Design",
+      skills: [
+        { name: "3D Modeling & Animation (Blender)", level: 90 },
+        { name: "Motion Graphics (Adobe After Effects)", level: 90 },
+        { name: "Graphic Design (Photoshop, InDesign, Canva)", level: 90 },
+        { name: "Critical & Creative Script Writing", level: 90 }
+      ]
+    },
+    {
+      title: "Post-Production & Productivity",
+      skills: [
+        { name: "Video Editing (Premiere Pro, DaVinci & AE)", level: 90 },
+        { name: "Office & Google Productivity Suites", level: 90 }
+      ]
+    },
+    {
+      title: "Hardware & Embedded Systems",
+      skills: [
+        { name: "PCB Design & Prototyping (KiCad)", level: 90, inProgress: true },
+        { name: "VLSI Design & HDL (Verilog / VHDL)", level: 90, inProgress: true },
+        { name: "Microcontrollers (Arduino, ESP32, STM32)", level: 90 },
+        { name: "Embedded Systems & IoT Engineering", level: 90 }
+      ]
+    }
+  ],
+  projects: [
+    {
+      id: "dhvani",
+      title: "DHVANI",
+      description: "Dhvani is an innovative bone conduction headphone system designed to redefine the way people experience sound. Unlike traditional headphones, Dhvani transmits audio vibrations directly through the cheekbones, leaving the ears open to surrounding sounds for a safer, more natural listening experience. Built with a blend of hardware engineering and smart software integration, Dhvani focuses on comfort, accessibility, and immersive audio technology. The project combines embedded systems, Bluetooth connectivity, and mobile app integration to create a modern wearable audio solution suitable for everyday users, fitness enthusiasts, students, and professionals. With its lightweight design and intelligent companion features, Dhvani aims to deliver clear audio communication while maintaining environmental awareness — making it ideal for multitasking, outdoor activities, and future-ready smart audio applications.",
+      tags: ["React", "TypeScript", "Next.js", "Web Audio API", "Custom Domain"],
+      category: "web",
+      demoUrl: "https://mydhvani.com/",
+      isPeak: true
+    },
+    {
+      id: "keso",
+      title: "KESO",
+      description: "A comprehensive digital solution providing automated service pipelines, dynamic client management tools, and seamless user experiences.",
+      tags: ["React", "TypeScript", "Tailwind CSS", "Vite"],
+      category: "web",
+      demoUrl: "https://kesofinal1.vercel.app/"
+    },
+    {
+      id: "dataviz",
+      title: "DATAVIZ",
+      description: "Advanced interactive data visualization and analytics dashboard showcasing real-time data metrics, high-performance charting, and analytical tools.",
+      tags: ["React", "TypeScript", "D3.js", "Chart.js", "Data Viz"],
+      category: "web",
+      demoUrl: "https://dataviz-ashy.vercel.app/"
+    },
+    {
+      id: "expense-iq",
+      title: "EXPENSE-IQ",
+      description: "Intelligent financial tracking and personal budget management platform featuring monthly planning, spending analytics, and insights.",
+      tags: ["React", "TypeScript", "Tailwind CSS", "Financial Tools"],
+      category: "web",
+      demoUrl: "https://expense-iq-nu.vercel.app/"
+    },
+    {
+      id: "treeva",
+      title: "TREEVA",
+      description: "An environmental sustainability platform mapping forestry datasets, ecological footprints, and tree-planting achievements.",
+      tags: ["React", "TypeScript", "Geospatial", "Sustainability"],
+      category: "web",
+      demoUrl: "https://treeva.vercel.app/"
+    },
+    {
+      id: "facepay",
+      title: "FACEPAY",
+      description: "Next-generation biometric-driven payment verification concept utilizing high-accuracy facial recognition pipelines.",
+      tags: ["React", "Webcam API", "AI Detection", "Digital Security"],
+      category: "web",
+      demoUrl: "https://facepay-one.vercel.app/"
+    },
+    {
+      id: "messmate",
+      title: "MESSMATE",
+      description: "Collaborative meal tracking and dining operations application designed to streamline student menu scheduling and dietary reporting.",
+      tags: ["React", "TypeScript", "Node.js", "Database Systems"],
+      category: "web",
+      demoUrl: "https://messmatev1.vercel.app/"
+    },
+    {
+      id: "thermora",
+      title: "THERMORA",
+      description: "Smart ambient temperature monitoring interface visualizing environmental IoT sensory data streams in real time.",
+      tags: ["React", "TypeScript", "IoT", "WebSockets", "Charts"],
+      category: "web",
+      demoUrl: "https://thermora.vercel.app/"
+    },
+    {
+      id: "methylpredict",
+      title: "METHYLPREDICT",
+      description: "Bioinformatics predictive tool for analysis and classification of DNA methylation profiles to accelerate genomic research.",
+      tags: ["Bioinformatics", "React", "TypeScript", "Machine Learning"],
+      category: "web",
+      demoUrl: "https://methylpredict.vercel.app/"
+    }
+  ],
+  experience: [
+    {
+      id: "edu-1",
+      role: "Bachelor of Engineering - BE, Electronics Engineering (VLSI)",
+      company: "vidyavardhini college of engineering and technology",
+      location: "Mumbai, India",
+      period: "Sep 2025 – Jun 2028 (currently pursuing)",
+      description: [
+        "Pursuing Electronics Engineering specializing in VLSI design, semiconductor architectures, and hardware-software co-design."
+      ]
+    },
+    {
+      id: "edu-2",
+      role: "Diploma, Electronics and Telecommunication Engineering",
+      company: "Thakur Polytechnic",
+      location: "Mumbai, India",
+      period: "Sep 2022 – Jun 2025",
+      description: [
+        "Academics & Certifications: Grade - First Class With Distinction. Earned 72 e-certificates from Infosys Springboard and completed a Diploma in Cloud Computing (AWS, Cisco Packet Tracer).",
+        "Leadership & Advocacy: Served as Chairman of the ISTE Student Chapter MH116 (member since Sept 2023), ISTE/Green Club Social Media Manager, Green Club Committee Volunteer, and EJ Magazine Committee Member.",
+        "Event Lead & Organizer: Student Lead for Technofest 2024 (State level Project Competition), Tech Team Co-Lead for Farewell 2024, and organizer of MUN & Gamers Gauntlet events at Tantra 2024 and Vortex 2025.",
+        "Anchoring & Production: Appointed Anchoring Head for Goonj 2023-2024 and worked in the Goonj Tech Team (sound mixing, segment films, and trailer production). Performed formal and informal anchoring for Goonj 2022-2023.",
+        "Public Speaking & Awards: Won Winner (Elocution) & 1st Runner Up (Auction Skills) at IIC Fiesta 2023-2024. Secured Best Speaker (Extempore) and 1st Runner Up (Debate) at Thakur Polytechnic in 2022. 2nd Runner Up in Model Making (Engineers Day 2023)."
+      ]
+    },
+    {
+      id: "edu-3",
+      role: "International General Certificate of Secondary Education, GCSE",
+      company: "Thakur School of Global Education - Cambridge",
+      location: "Mumbai, India",
+      period: "Mar 2014 – Jun 2022",
+      description: [
+        "Leadership Role: Appointed and served as Head Boy of the school.",
+        "Speech & MUN: Won the Best Speaker Award representing Lok Sabha at the Diplomathon Model United Nations (MUN) in 2022.",
+        "Completed International GCSE under the Cambridge curriculum with strong foundational training in mathematics, science, and computing."
+      ]
+    }
+  ],
+  competitions: [
+    // --- Recent Competitions ---
+    {
+      event: "Aarohan 2026 – Moot Court Debate",
+      placement: "Winner",
+      level: "State",
+      year: "2026"
+    },
+    {
+      event: "MSBTE State Level Project Competition",
+      placement: "Winner",
+      level: "State",
+      year: "2025",
+      prize: "₹10,00,000"
+    },
+    {
+      event: "Dipex 2025 – Healthcare Technology",
+      placement: "Winner",
+      level: "National",
+      year: "2025"
+    },
+    {
+      event: "BVIT 2025",
+      placement: "Winner",
+      level: "Inter-College",
+      year: "2025",
+      prize: "₹10,000"
+    },
+    {
+      event: "Technofest 2025",
+      placement: "Winner",
+      level: "College",
+      year: "2025"
+    },
+    {
+      event: "National Level Technical Paper Presentation",
+      placement: "Winner",
+      level: "National",
+      year: "2025"
+    },
+    {
+      event: "Ace 2.0 Hackathon",
+      placement: "Runner Up",
+      level: "National",
+      year: "2025"
+    },
+    {
+      event: "Adappt Hackathon",
+      placement: "Runner Up",
+      level: "National",
+      year: "2025"
+    },
+    {
+      event: "Vortex 2025 – Technical Paper Presentation",
+      placement: "Runner Up",
+      level: "State",
+      year: "2025"
+    },
+    {
+      event: "NMIMS GDG Hackathon",
+      placement: "Top 20",
+      level: "Inter-College",
+      year: "2025"
+    },
+    {
+      event: "Hackspark 1.0 Hackathon",
+      placement: "Participant",
+      level: "State",
+      year: "2025"
+    },
+    // --- Earlier Competitions ---
+    {
+      event: "IIC Fiesta – Elocution",
+      placement: "Winner",
+      level: "College",
+      year: "2023-24"
+    },
+    {
+      event: "Diplomathon MUN – Lok Sabha",
+      placement: "Best Speaker",
+      level: "Inter-School",
+      year: "2022"
+    },
+    {
+      event: "Extempore – Thakur Polytechnic",
+      placement: "Best Speaker",
+      level: "College",
+      year: "2022"
+    },
+    {
+      event: "IIC Fiesta – Auction Skills",
+      placement: "1st Runner Up",
+      level: "College",
+      year: "2023-24"
+    },
+    {
+      event: "Debate – Thakur Polytechnic",
+      placement: "1st Runner Up",
+      level: "College",
+      year: "2022"
+    },
+    {
+      event: "Model Making – Engineers Day",
+      placement: "2nd Runner Up",
+      level: "College",
+      year: "2023"
+    }
+  ],
+  socials: {
+    github: "https://github.com",
+    linkedin: "https://linkedin.com",
+    twitter: "https://twitter.com",
+    email: "aarya@example.com"
+  }
+};

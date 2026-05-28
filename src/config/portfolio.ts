@@ -79,7 +79,7 @@ export const portfolioData: PortfolioData = {
       "Over the past few years, I have built interfaces for dashboards, decentralized applications, and responsive design systems. I believe that digital experiences should not only work flawlessly, but also delight users through subtle, intentional microinteractions.",
       "When I'm not coding, I'm exploring generative design, studying user behavior, or reading about the latest advances in frontend technologies."
     ],
-    email: "aarya@example.com",
+    email: "aarya.joshi0305@gmail.com",
     resumeUrl: "#", // Add resume URL or link here
     avatarUrl: "/pfp.jpeg",
     stats: [
@@ -348,9 +348,9 @@ export const portfolioData: PortfolioData = {
     }
   ],
   socials: {
-    github: "https://github.com",
+    github: "https://github.com/AYJJAE",
     linkedin: "https://linkedin.com",
     twitter: "https://twitter.com",
-    email: "aarya@example.com"
+    email: "aarya.joshi0305@gmail.com"
   }
 };

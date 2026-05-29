@@ -562,31 +562,31 @@ const MovieActivityCards: React.FC = () => {
           <div>
             <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Fav Stuff Bollywood Edition</h4>
             <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
-              This is My list of the best movies i have watched in bollywood.
+              for the vibes!
             </p>
           </div>
 
           <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-white font-semibold">3 Idiots</span>
-              <span className="text-text-muted text-[8px]">Rajkumar Hirani</span>
+              <span className="text-white font-semibold">Dhurandhar / The Revenge</span>
+              <span className="text-text-muted text-[8px]">2025 / 2026</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Zindagi Na Milegi Dobara</span>
-              <span className="text-text-muted text-[8px]">Zoya Akhtar</span>
+              <span className="text-white font-semibold">Jab We Met</span>
+              <span className="text-text-muted text-[8px]">2007</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Yeh Jawaani Hai Deewani</span>
-              <span className="text-text-muted text-[8px]">Ayan Mukerji</span>
+              <span className="text-white font-semibold">Singham / Dabangg</span>
+              <span className="text-text-muted text-[8px]">2011 / 2010</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Tumbbad</span>
-              <span className="text-text-muted text-[8px]">Rahi Anil Barve</span>
+              <span className="text-white font-semibold">Stree / Stree 2</span>
+              <span className="text-text-muted text-[8px]">2018 / 2024</span>
             </div>
           </div>
 
           <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
-            <span>Bollywood Favorites</span>
+            <span>14 Films Tracked</span>
             <span className="text-purple-400 font-bold">Open Playlist →</span>
           </div>
         </div>

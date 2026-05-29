@@ -128,15 +128,15 @@ const SpaceCanvas: React.FC = () => {
 // VECTOR BADGES
 // ----------------------------------------------------
 const AscendantBadge: React.FC = () => (
-  <svg viewBox="0 0 100 120" className="w-20 h-24 filter drop-shadow-[0_0_12px_rgba(167,139,250,0.5)]">
-    <polygon points="50,10 90,40 90,80 50,110 10,80 10,40" fill="none" stroke="#a78bfa" strokeWidth="2.5" />
-    <polygon points="50,20 80,45 80,75 50,100 20,75 20,45" fill="rgba(167,139,250,0.1)" stroke="#c084fc" strokeWidth="1" />
+  <svg viewBox="0 0 100 120" className="w-20 h-24 filter drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+    <polygon points="50,10 90,40 90,80 50,110 10,80 10,40" fill="none" stroke="#10b981" strokeWidth="2.5" />
+    <polygon points="50,20 80,45 80,75 50,100 20,75 20,45" fill="rgba(16,185,129,0.1)" stroke="#34d399" strokeWidth="1" />
     <polygon points="50,35 70,50 70,70 50,85 30,70 30,50" fill="url(#asc-gradient)" />
     <defs>
       <linearGradient id="asc-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#ec4899" />
-        <stop offset="50%" stopColor="#a78bfa" />
-        <stop offset="100%" stopColor="#3b82f6" />
+        <stop offset="0%" stopColor="#059669" />
+        <stop offset="50%" stopColor="#10b981" />
+        <stop offset="100%" stopColor="#34d399" />
       </linearGradient>
     </defs>
   </svg>
@@ -567,58 +567,120 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
 // ====================================================
 // BOTTOM CARDS: VALORANT (FIRST / DEFAULT VIEW)
 // ====================================================
+// ====================================================
+// BOTTOM CARDS: ANIMATION CONFIG
+// ====================================================
+const cardVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.08,
+      duration: 0.45,
+      ease: [0.25, 0.8, 0.25, 1] as [number, number, number, number]
+    }
+  })
+};
+
+// ====================================================
+// BOTTOM CARDS: VALORANT (FIRST / DEFAULT VIEW)
+// ====================================================
 const ValorantActivityCards: React.FC = () => {
   const [activeAgent, setActiveAgent] = useState<string>('jett');
   
   const agents = [
-    { id: 'jett', name: 'Jett', role: 'Duelist', sig: 'Tailwind (Dash)', kd: '1.25' },
-    { id: 'reyna', name: 'Reyna', role: 'Duelist', sig: 'Empress (Overdrive)', kd: '1.30' },
-    { id: 'omen', name: 'Omen', role: 'Controller', sig: 'Shrouded Step', kd: '1.10' }
+    { id: 'jett', name: 'Jett', role: 'Duelist', sig: 'Tailwind (Dash)', kd: '0.52', acs: '145.7', map: 'Fracture (100% WR)', matches: 2, wr: '50.0%' },
+    { id: 'raze', name: 'Raze', role: 'Duelist', sig: 'Showstopper (Ultimate)', kd: '1.32', acs: '361.5', map: 'Split (0% WR)', matches: 1, wr: '0.0%' },
+    { id: 'phoenix', name: 'Phoenix', role: 'Duelist', sig: 'Run It Back (Ultimate)', kd: '1.44', acs: '291.0', map: 'Ascent (0% WR)', matches: 1, wr: '0.0%' }
   ];
 
   return (
     <>
-      {/* CARD 1: MM RANK BADGE */}
-      <div className="ps5-activity-card">
-        <span className="ps5-card-title text-violet-400">Matchmaking Achievements</span>
-        <div className="flex-1 flex items-center justify-between mt-2">
+      {/* CARD 1: MM RANK BADGE & COMPETITIVE RATING */}
+      <motion.div 
+        className="ps5-activity-card"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={0}
+      >
+        <span className="ps5-card-title text-violet-400">Competitive Rating Overview</span>
+        <div className="flex-1 flex items-center justify-between mt-1">
           <div>
-            <h4 className="text-xl font-bold font-heading text-white">ASCENDANT II</h4>
-            <p className="text-[10px] text-text-muted mt-1 font-mono">
-              Competitive E-Sports Bracket • Top 2%
+            <h4 className="text-lg font-bold font-heading text-white">ASCENDANT I</h4>
+            <p className="text-[10px] text-text-muted mt-0.5 font-mono">
+              Peak: Ascendant II • Level 811
             </p>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-mono leading-tight">
+              <div>K/D: <span className="text-white font-bold">0.93</span></div>
+              <div>Win %: <span className="text-white font-bold">33.3%</span></div>
+              <div>ACS: <span className="text-white font-bold">227.3</span></div>
+              <div>KAST: <span className="text-white font-bold">69.6%</span></div>
+              <div className="col-span-2 text-text-muted mt-1 text-[9px]">
+                Matches: 6 • ADR: 143.6
+              </div>
+            </div>
           </div>
           <AscendantBadge />
         </div>
-      </div>
+      </motion.div>
 
-      {/* CARD 2: ESPORTS CLUBS */}
-      <div className="ps5-activity-card">
-        <span className="ps5-card-title text-red-400">VCT Organization Watchlist</span>
-        <div className="flex-1 flex flex-col justify-center gap-2.5 mt-2">
-          <div className="flex justify-between items-center p-2.5 rounded bg-white-02 border border-white-05">
-            <span className="text-xs font-semibold text-white">Global Esports</span>
-            <span className="text-[9px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded font-mono font-bold">VCT Pacific</span>
+      {/* CARD 2: PREMIER TEAM ROSTER */}
+      <motion.div 
+        className="ps5-activity-card"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={1}
+      >
+        <span className="ps5-card-title text-red-400">Premier: PINKPUCCHIESP</span>
+        <div className="flex-1 flex flex-col justify-center gap-1.5 mt-1 font-mono text-[9px] max-h-[170px] overflow-y-auto">
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <span className="font-semibold text-white">AYYJAE #9999</span>
+            <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-1 py-0.2 rounded font-bold text-[8px]">CAPTAIN</span>
           </div>
-          <div className="flex justify-between items-center p-2.5 rounded bg-white-02 border border-white-05">
-            <span className="text-xs font-semibold text-white">Sentinels</span>
-            <span className="text-[9px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded font-mono font-bold">VCT Americas</span>
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
+            <span>SAJEED TANDOORI #DRILL</span>
+            <span>MEMBER</span>
+          </div>
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
+            <span>Danzarblade #777</span>
+            <span>MEMBER</span>
+          </div>
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
+            <span>RIYAZ WAITER #DRILL</span>
+            <span>MEMBER</span>
+          </div>
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
+            <span>TAHIR CHAIWALA #DRILL</span>
+            <span>MEMBER</span>
+          </div>
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
+            <span>quandaladingle #6969</span>
+            <span>MEMBER</span>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* CARD 3: AGENTS SPEC TABS */}
-      <div className="ps5-activity-card">
-        <span className="ps5-card-title text-red-400">Comfort Operative Specs</span>
-        <div className="flex-1 flex flex-col justify-between mt-2">
-          <div className="flex gap-1.5 mb-2 border-b border-white-05 pb-2">
+      {/* CARD 3: AGENTS SPEC TABS & WEAPONS */}
+      <motion.div 
+        className="ps5-activity-card"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={2}
+      >
+        <span className="ps5-card-title text-red-400">Top Agent & Weapon Accuracy</span>
+        <div className="flex-1 flex flex-col justify-between mt-1">
+          <div className="flex gap-1 mb-1 border-b border-white-05 pb-1">
             {agents.map(a => (
               <button
                 key={a.id}
                 onClick={() => setActiveAgent(a.id)}
-                className={`px-3 py-1 rounded text-[10px] font-heading font-semibold clickable ${activeAgent === a.id ? 'bg-red-500 text-white' : 'bg-white-05 text-text-secondary hover:text-white'}`}
+                className={`px-2 py-0.5 rounded text-[9px] font-heading font-semibold clickable ${activeAgent === a.id ? 'bg-red-500 text-white' : 'bg-white-05 text-text-secondary hover:text-white'}`}
               >
-                {a.name}
+                {a.name.toUpperCase()}
               </button>
             ))}
           </div>
@@ -626,22 +688,33 @@ const ValorantActivityCards: React.FC = () => {
           {agents.map(a => {
             if (a.id !== activeAgent) return null;
             return (
-              <div key={a.id} className="flex flex-col gap-1 text-[11px]">
-                <div className="flex justify-between text-white">
-                  <span className="font-bold">{a.name}</span>
-                  <span className="text-text-muted font-mono">{a.role}</span>
+              <div key={a.id} className="flex flex-col gap-0.5 text-[10px] leading-tight">
+                <div className="flex justify-between text-white font-mono">
+                  <span className="font-bold">{a.name} ({a.matches}m)</span>
+                  <span className="text-text-muted text-[9px]">{a.role}</span>
                 </div>
-                <div className="text-text-secondary leading-snug">
-                  Ability: <code className="text-white">{a.sig}</code>
+                <div className="text-text-secondary font-mono text-[9px]">
+                  ACS: <strong className="text-white">{a.acs}</strong> • WR: <strong className="text-white">{a.wr}</strong> • K/D: <strong className="text-white">{a.kd}</strong>
                 </div>
-                <div className="text-text-secondary">
-                  K/D Ratio: <strong className="text-white">{a.kd}</strong>
+                <div className="text-text-secondary font-mono text-[9px]">
+                  Best Map: <span className="text-white">{a.map}</span>
                 </div>
               </div>
             );
           })}
+
+          <div className="border-t border-white-05 pt-1.5 mt-1 text-[9px] font-mono text-text-secondary">
+            <div className="flex justify-between">
+              <span>HS Accuracy: <strong className="text-emerald-400">23.9%</strong></span>
+              <span>Body: 71.7% • Legs: 5.2%</span>
+            </div>
+            <div className="flex justify-between text-text-muted text-[8px] mt-0.5">
+              <span>Phantom: 47K (22% HS)</span>
+              <span>Vandal: 15K (22% HS)</span>
+            </div>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 };

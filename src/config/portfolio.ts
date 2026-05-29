@@ -244,20 +244,22 @@ export const portfolioData: PortfolioData = {
       event: "Aarohan 2026 – Moot Court Debate",
       placement: "Winner",
       level: "State",
-      year: "2026"
+      year: "2026",
+      prize: "₹1,500"
     },
     {
       event: "MSBTE State Level Project Competition",
       placement: "Winner",
       level: "State",
       year: "2025",
-      prize: "₹10,00,000"
+      prize: "₹1,00,000"
     },
     {
       event: "Dipex 2025 – Healthcare Technology",
       placement: "Winner",
       level: "National",
-      year: "2025"
+      year: "2025",
+      prize: "₹10,000"
     },
     {
       event: "BVIT 2025",
@@ -276,25 +278,29 @@ export const portfolioData: PortfolioData = {
       event: "National Level Technical Paper Presentation",
       placement: "Winner",
       level: "National",
-      year: "2025"
+      year: "2025",
+      prize: "₹1,500"
     },
     {
       event: "Ace 2.0 Hackathon",
       placement: "Runner Up",
       level: "National",
-      year: "2025"
+      year: "2025",
+      prize: "₹3,000"
     },
     {
       event: "Adappt Hackathon",
       placement: "Runner Up",
       level: "National",
-      year: "2025"
+      year: "2025",
+      prize: "₹3,000"
     },
     {
       event: "Vortex 2025 – Technical Paper Presentation",
       placement: "Runner Up",
       level: "State",
-      year: "2025"
+      year: "2025",
+      prize: "₹1,000"
     },
     {
       event: "NMIMS GDG Hackathon",
@@ -313,7 +319,8 @@ export const portfolioData: PortfolioData = {
       event: "IIC Fiesta – Elocution",
       placement: "Winner",
       level: "College",
-      year: "2023-24"
+      year: "2023-24",
+      prize: "₹1,500"
     },
     {
       event: "Diplomathon MUN – Lok Sabha",

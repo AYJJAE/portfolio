@@ -357,6 +357,6 @@ export const portfolioData: PortfolioData = {
     github: "https://github.com/AYJJAE",
     linkedin: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
     email: "aarya.joshi0305@gmail.com",
-    web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY"
+    web3formsKey: "ab294443-97a7-4717-8669-c9cfcf9d64f2"
   }
 };

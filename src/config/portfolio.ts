@@ -75,9 +75,8 @@ export const portfolioData: PortfolioData = {
     extraSubTitle: "Wait… what if we actually made this?",
     bio: "I specialize in crafting premium web applications that blend clean code, strict TypeScript safety, and butter-smooth microinteractions.",
     aboutParagraphs: [
-      "Hello! I am a passionate creative developer focused on crafting highly interactive, responsive, and functional web applications. I bridge the gap between complex engineering architectures and visual design aesthetics.",
-      "Over the past few years, I have built interfaces for dashboards, decentralized applications, and responsive design systems. I believe that digital experiences should not only work flawlessly, but also delight users through subtle, intentional microinteractions.",
-      "When I'm not coding, I'm exploring generative design, studying user behavior, or reading about the latest advances in frontend technologies."
+      "I’m Aarya Joshi, a technology enthusiast, builder, and aspiring engineer driven by a passion for turning ambitious ideas into reality. My interests span software development, artificial intelligence, cybersecurity, electronics, VLSI, embedded systems, and emerging technologies. Whether I’m developing applications, researching innovative solutions, or exploring the intersection of hardware and software, I enjoy tackling complex challenges and creating projects that have real-world impact.",
+      "Beyond academics, I’m constantly experimenting with new technologies, participating in hackathons, working on research initiatives, and building products that blend innovation with practicality. From AI-powered platforms and cybersecurity tools to sustainable technology solutions and consumer electronics, I believe technology is most powerful when it improves everyday life. My goal is to continue learning, building, and contributing to the future of engineering through creativity, curiosity, and hands-on innovation."
     ],
     email: "aarya.joshi0305@gmail.com",
     resumeUrl: "#", // Add resume URL or link here

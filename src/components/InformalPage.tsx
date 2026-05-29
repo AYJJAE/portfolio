@@ -609,14 +609,7 @@ const MovieActivityCards: React.FC = () => {
           <ExternalLink size={12} className="text-violet-400 opacity-60 hover:opacity-100 transition-opacity" />
         </div>
         <div className="flex-1 flex flex-col justify-between mt-1">
-          <div>
-            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Critical Reviews</h4>
-            <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
-              In-depth analyses, performance reviews, and technical cinematic scoring published on my Moctale profile.
-            </p>
-          </div>
-
-          <div className="mt-1 border-t border-white-05 pt-1 font-mono text-[9px] max-h-[125px] overflow-y-auto">
+          <div className="mt-0.5 font-mono text-[9px] max-h-[175px] overflow-y-auto">
             {/* Spider-Noir */}
             <div className="py-1 border-b border-white-02">
               <div className="flex justify-between items-center font-bold text-white text-[8.5px]">

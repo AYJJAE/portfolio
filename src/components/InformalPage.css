@@ -12,66 +12,84 @@
   z-index: 100;
 }
 
-/* Dynamically crossfading fullscreen backgrounds */
-.ps5-bg-overlay {
+/* 1. MASTER ANIMATED GRADIENT BACKGROUND (0% CPU/GPU OVERHEAD MESH ANIMATION) */
+.ps5-dynamic-gradient-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), transform 1.2s ease-out;
-  pointer-events: none;
+  background-color: #04060a;
   z-index: 0;
-  transform: scale(1.02);
+  overflow: hidden;
 }
 
-.ps5-bg-overlay.active {
-  opacity: 1;
-  transform: scale(1);
+.ps5-blob {
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+  filter: blur(160px);
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  transition: background-color 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  pointer-events: none;
 }
 
-/* Background Gradients/Glows for each game */
-.bg-ps5-valorant {
-  background: radial-gradient(circle at 70% 30%, rgba(255, 70, 85, 0.15) 0%, transparent 60%),
-              radial-gradient(circle at 10% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-              #07080d;
+.ps5-blob-1 {
+  top: -150px;
+  right: -50px;
+  background-color: var(--color-primary, #ff4655);
+  animation: floatBlob1 28s infinite alternate ease-in-out;
 }
 
-.bg-ps5-fortnite {
-  background: radial-gradient(circle at 70% 35%, rgba(6, 182, 212, 0.15) 0%, transparent 60%),
-              radial-gradient(circle at 20% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
-              #060a12;
+.ps5-blob-2 {
+  bottom: -200px;
+  left: -50px;
+  background-color: var(--color-bottom, #5b21b6);
+  animation: floatBlob2 35s infinite alternate ease-in-out;
 }
 
-.bg-ps5-spiderman {
-  background: radial-gradient(circle at 70% 40%, rgba(239, 68, 68, 0.18) 0%, transparent 60%),
-              #07070b;
+@keyframes floatBlob1 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-100px, 80px) scale(1.15); }
+  100% { transform: translate(60px, -60px) scale(0.9); }
 }
 
-.bg-ps5-bond {
-  background: radial-gradient(circle at 75% 30%, rgba(16, 185, 129, 0.12) 0%, transparent 65%),
-              #040a06;
+@keyframes floatBlob2 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(80px, -100px) scale(0.9); }
+  100% { transform: translate(-60px, 60px) scale(1.15); }
 }
 
-.bg-ps5-gta {
-  background: linear-gradient(to right, #04060a 0%, #04060a 45%, rgba(4,6,10,0.8) 65%, transparent 100%),
-              url("/gta_bg.png") no-repeat right center / cover;
+/* 2. DYNAMIC BACKDROP IMAGE & FADES (CROSSFADES PER PAGE) */
+.ps5-bg-image-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* In front of gradients, behind text/cards */
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.bg-ps5-space {
-  background: radial-gradient(circle at 80% 30%, rgba(139, 92, 246, 0.18) 0%, transparent 60%),
-              radial-gradient(circle at 20% 70%, rgba(236, 72, 153, 0.08) 0%, transparent 50%),
-              #06060c;
+.ps5-bg-image-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
 }
 
-.bg-ps5-antigravity {
-  background: radial-gradient(circle at 70% 30%, rgba(34, 211, 238, 0.15) 0%, transparent 60%),
-              #05080f;
-}
-
-.bg-ps5-aviation {
-  background: radial-gradient(circle at 70% 30%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
-              #040810;
+/* Vignette gradient masking - dark on left/bottom for text/card legibility, clear on top/right */
+.ps5-bg-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #04060a 0%, #04060a 35%, rgba(4, 6, 10, 0.75) 55%, rgba(4, 6, 10, 0.2) 100%),
+              linear-gradient(to top, #04060a 0%, rgba(4, 6, 10, 0.8) 25%, transparent 100%);
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* Console Header elements */

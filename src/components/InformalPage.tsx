@@ -5,7 +5,6 @@ import {
   Lock, Globe, Atom, Plane, X, Sparkles, 
   Terminal, ShieldAlert, Award, RefreshCw, Send, CheckCircle, Play
 } from 'lucide-react';
-import { LightPillar } from './LightPillar';
 import './InformalPage.css';
 
 interface InformalPageProps {
@@ -197,14 +196,14 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
   // CONSOLE NAVIGATION CONFIG
   // ----------------------------------------------------
   const planets = [
-    { id: 'valorant', name: 'Valorant', icon: Gamepad2, color: '#ff4655', topColor: '#ff4655', bottomColor: '#5b21b6', subtitle: 'Matchmaking Rank: Ascendant • E-Sports Enthusiast', desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.' },
-    { id: 'fortnite', name: 'Fortnite', icon: Award, color: '#00f0ff', topColor: '#00f0ff', bottomColor: '#065f46', subtitle: 'Casual Sandbox • Zero Build & Creative Mode', desc: 'Exploring interactive sandbox map construction, participating in live seasonal cinematic events, and dropping in with squadmates in Zero Build mode.' },
-    { id: 'spiderman', name: 'Spider-Man', icon: Activity, color: '#ef4444', topColor: '#ef4444', bottomColor: '#08080f', subtitle: 'Marvel Trilogy • 100% Completed Archives', desc: 'Full completion dossiers of Insomniac Games Spider-Man, Miles Morales, and Spider-Man 2. Deep appreciation for character scripting and narrative design.' },
-    { id: 'bond', name: 'James Bond', icon: ShieldAlert, color: '#10b981', topColor: '#10b981', bottomColor: '#064e3b', subtitle: 'Active Playthrough: 007 First Light', desc: 'Deploying stealth pathways and double-O tactical operations. Specializing in stealth metrics and Q-branch gadgets analysis.' },
-    { id: 'gta', name: 'GTA VI', icon: Lock, color: '#ec4899', topColor: '#ec4899', bottomColor: '#f97316', subtitle: 'Leonida Mission: Under Preparation', desc: 'Waiting for the return to the neon-drenched streets of Vice City. Tracking trailers, spec mechanics, map layouts, and counting down to the heist.' },
-    { id: 'space', name: 'Space & Sci-Fi', icon: Globe, color: '#8b5cf6', topColor: '#8b5cf6', bottomColor: '#db2777', subtitle: 'Cosmic Index • Kardashev Type II Studies', desc: 'Deeply fascinated by interstellar travel limits, Advanced Warp Propulsion drives, black hole event horizon mechanics, and future space exploration.' },
-    { id: 'antigravity', name: 'Anti-Gravity Lab', icon: Atom, color: '#22d3ee', topColor: '#22d3ee', bottomColor: '#1e1b4b', subtitle: 'Quantum Matrix Grid System Engaged', desc: 'A laboratory setup to simulate local space curvature distortion fields, graviton nets, and particle acceleration.' },
-    { id: 'aviation', name: 'Aviation', icon: Plane, color: '#fbbf24', topColor: '#fbbf24', bottomColor: '#1e3a8a', subtitle: 'Aerospace Engineering • Supersonic Flight Deck', desc: 'Studying attitudinal horizon cockpit instruments, aerodynamic airframes, and technical specifications of historic surveillance and fighter aircraft.' },
+    { id: 'valorant', name: 'Valorant', icon: Gamepad2, color: '#ff4655', topColor: '#ff4655', bottomColor: '#5b21b6', subtitle: 'Matchmaking Rank: Ascendant • E-Sports Enthusiast', desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', bgImage: '/informal/valorant.jpg' },
+    { id: 'fortnite', name: 'Fortnite', icon: Award, color: '#00f0ff', topColor: '#00f0ff', bottomColor: '#065f46', subtitle: 'Casual Sandbox • Zero Build & Creative Mode', desc: 'Exploring interactive sandbox map construction, participating in live seasonal cinematic events, and dropping in with squadmates in Zero Build mode.', bgImage: '/informal/fortnite.jpg' },
+    { id: 'spiderman', name: 'Spider-Man', icon: Activity, color: '#ef4444', topColor: '#ef4444', bottomColor: '#08080f', subtitle: 'Marvel Trilogy • 100% Completed Archives', desc: 'Full completion dossiers of Insomniac Games Spider-Man, Miles Morales, and Spider-Man 2. Deep appreciation for character scripting and narrative design.', bgImage: '/informal/spiderman.jpg' },
+    { id: 'bond', name: 'James Bond', icon: ShieldAlert, color: '#10b981', topColor: '#10b981', bottomColor: '#064e3b', subtitle: 'Active Playthrough: 007 First Light', desc: 'Deploying stealth pathways and double-O tactical operations. Specializing in stealth metrics and Q-branch gadgets analysis.', bgImage: '/informal/bond.jpg' },
+    { id: 'gta', name: 'GTA VI', icon: Lock, color: '#ec4899', topColor: '#ec4899', bottomColor: '#f97316', subtitle: 'Leonida Mission: Under Preparation', desc: 'Waiting for the return to the neon-drenched streets of Vice City. Tracking trailers, spec mechanics, map layouts, and counting down to the heist.', bgImage: '/gta_bg.png' },
+    { id: 'space', name: 'Space & Sci-Fi', icon: Globe, color: '#8b5cf6', topColor: '#8b5cf6', bottomColor: '#db2777', subtitle: 'Cosmic Index • Kardashev Type II Studies', desc: 'Deeply fascinated by interstellar travel limits, Advanced Warp Propulsion drives, black hole event horizon mechanics, and future space exploration.', bgImage: '/informal/space.jpg' },
+    { id: 'antigravity', name: 'Anti-Gravity Lab', icon: Atom, color: '#22d3ee', topColor: '#22d3ee', bottomColor: '#1e1b4b', subtitle: 'Quantum Matrix Grid System Engaged', desc: 'A laboratory setup to simulate local space curvature distortion fields, graviton nets, and particle acceleration.', bgImage: '/informal/antigravity.jpg' },
+    { id: 'aviation', name: 'Aviation', icon: Plane, color: '#fbbf24', topColor: '#fbbf24', bottomColor: '#1e3a8a', subtitle: 'Aerospace Engineering • Supersonic Flight Deck', desc: 'Studying attitudinal horizon cockpit instruments, aerodynamic airframes, and technical specifications of historic surveillance and fighter aircraft.', bgImage: '/informal/aviation.jpg' },
   ];
 
   // Keyboard navigation listener (Left/Right Arrows)
@@ -262,26 +261,37 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
     <div className="ps5-container relative w-full h-screen overflow-hidden select-none">
       <SpaceCanvas />
 
-      {/* MASTER WEBGL BACKGROUND: LIGHT PILLAR */}
-      <LightPillar
-        topColor={activeData.topColor}
-        bottomColor={activeData.bottomColor}
-        intensity={activePlanet === 'bond' ? 0.65 : 0.85}
-        rotationSpeed={0.35}
-        glowAmount={0.007}
-        pillarWidth={1.8}
-        pillarHeight={0.4}
-        noiseIntensity={0.2}
-        interactive={true}
-        mixBlendMode="normal"
-        quality="high"
-      />
-
-      {/* GTA COVER BACKGROUND OVERLAY */}
+      {/* 1. MASTER ANIMATED GRADIENT BACKGROUND (0% LAGGINESS) */}
       <div 
-        className={`ps5-bg-overlay bg-ps5-gta ${activePlanet === 'gta' ? 'active' : ''}`}
-        style={{ zIndex: 1 }}
-      />
+        className="ps5-dynamic-gradient-bg"
+        style={{
+          '--color-primary': activeData.topColor,
+          '--color-bottom': activeData.bottomColor
+        } as React.CSSProperties}
+      >
+        <div className="ps5-blob ps5-blob-1" />
+        <div className="ps5-blob ps5-blob-2" />
+      </div>
+
+      {/* 2. DYNAMIC BACKDROP IMAGE (CROSSFADES PER PAGE) */}
+      <div className="ps5-bg-image-container">
+        <AnimatePresence mode="wait">
+          {activeData.bgImage && (
+            <motion.div
+              key={activeData.bgImage}
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 0.55, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.7, ease: 'easeInOut' }}
+              className="ps5-bg-image-overlay"
+              style={{
+                backgroundImage: `url(${activeData.bgImage})`
+              }}
+            />
+          )}
+        </AnimatePresence>
+        <div className="ps5-bg-mask" />
+      </div>
 
       {/* STAR FACTS CLICKS */}
       {activeStars.map(star => {

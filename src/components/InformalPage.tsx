@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { RotateCcw, Gamepad2, Terminal } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { RotateCcw, Gamepad2, Terminal, Film, Clapperboard } from 'lucide-react';
 import './InformalPage.css';
 
 interface InformalPageProps {
@@ -90,14 +90,48 @@ const AscendantBadge: React.FC = () => (
 // CONSOLE NAVIGATION CONFIG
 // ----------------------------------------------------
 const planets = [
-  { id: 'valorant', name: 'Valorant', icon: Gamepad2, color: '#ff4655', topColor: '#ff4655', bottomColor: '#5b21b6', subtitle: 'Matchmaking Rank: Ascendant I • Team Captain: AYYJAE#9999', desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', bgImage: '/informal/valorant.jpg' },
+  { 
+    id: 'valorant', 
+    name: 'Valorant', 
+    icon: Gamepad2, 
+    color: '#ff4655', 
+    topColor: '#ff4655', 
+    bottomColor: '#5b21b6', 
+    subtitle: 'Matchmaking Rank: Ascendant I • Team Captain: AYYJAE#9999', 
+    desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', 
+    bgImage: '/informal/valorant.jpg' 
+  },
+  { 
+    id: 'movies', 
+    name: 'Cinema & Film', 
+    icon: Clapperboard, 
+    color: '#a855f7', 
+    topColor: '#a855f7', 
+    bottomColor: '#1e1b4b', 
+    subtitle: 'Director\'s Cut • Creative Editing & Narrative Analysis', 
+    desc: 'Deep appreciation for screenplay structure, cinematography, and post-production editing. From classic spy thrillers to mind-bending sci-fi, exploring visual storytelling mechanics.', 
+    bgImage: '/informal/movies.png' 
+  },
 ];
 
 // ----------------------------------------------------
 // MAIN COMPONENT
 // ----------------------------------------------------
 export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
-  const activeData = planets[0];
+  const [activePlanet, setActivePlanet] = useState<string>('valorant');
+
+  // Keyboard navigation listener (Left/Right Arrows)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        setActivePlanet(prev => prev === 'valorant' ? 'movies' : 'valorant');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+  
+  const activeData = planets.find(p => p.id === activePlanet) || planets[0];
 
   return (
     <div className="ps5-container relative w-full h-screen overflow-hidden select-none">
@@ -115,15 +149,21 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
         <div className="ps5-blob ps5-blob-2" />
       </div>
 
-      {/* 2. DYNAMIC BACKDROP IMAGE */}
+      {/* 2. DYNAMIC BACKDROP IMAGE (CROSSFADES PER PAGE) */}
       <div className="ps5-bg-image-container">
-        <div
-          className="ps5-bg-image-overlay"
-          style={{
-            backgroundImage: `url(${activeData.bgImage})`,
-            opacity: 0.55
-          }}
-        />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeData.bgImage}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 0.55, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.7, ease: 'easeInOut' }}
+            className="ps5-bg-image-overlay"
+            style={{
+              backgroundImage: `url(${activeData.bgImage})`
+            }}
+          />
+        </AnimatePresence>
         <div className="ps5-bg-mask" />
       </div>
 
@@ -145,6 +185,44 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
           </button>
         </div>
 
+        {/* Horizontal Row of game tiles */}
+        <div className="ps5-game-row">
+          {planets.map(p => {
+            const Icon = p.icon;
+            const isActive = activePlanet === p.id;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setActivePlanet(p.id)}
+                className={`ps5-game-card clickable ${isActive ? 'active' : ''}`}
+                style={{
+                  '--color-primary': p.color
+                } as React.CSSProperties}
+              >
+                <Icon size={24} />
+                {isActive && (
+                  <motion.div
+                    layoutId="activeGameDot"
+                    className="ps5-active-dot-shared"
+                    style={{
+                      position: 'absolute',
+                      bottom: '-12px',
+                      left: '50%',
+                      x: '-50%',
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      backgroundColor: p.color,
+                      boxShadow: `0 0 12px ${p.color}, 0 0 4px ${p.color}`,
+                    }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Profile info / system stable */}
         <div className="text-xs font-mono text-text-muted flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -154,26 +232,35 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
 
       {/* HERO SECTION */}
       <div className="ps5-hero">
-        <div className="flex flex-col gap-4">
-          {/* Title in Bebas Neue */}
-          <h1 
-            className="text-7xl md:text-8xl font-heading uppercase text-white tracking-widest leading-none select-none filter drop-shadow-md" 
-            style={{ fontFamily: '"Bebas Neue", sans-serif' }}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activePlanet}
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 30 }}
+            transition={{ duration: 0.35, ease: [0.25, 0.8, 0.25, 1] }}
+            className="flex flex-col gap-4"
           >
-            {activeData.name}
-          </h1>
+            {/* Title in Bebas Neue */}
+            <h1 
+              className="text-7xl md:text-8xl font-heading uppercase text-white tracking-widest leading-none select-none filter drop-shadow-md" 
+              style={{ fontFamily: '"Bebas Neue", sans-serif' }}
+            >
+              {activeData.name}
+            </h1>
 
-          {/* Achievement / Trophy Subtitle */}
-          <p className="text-lg font-bold font-heading uppercase tracking-wider flex items-center gap-2" style={{ color: activeData.color }}>
-            <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: activeData.color, boxShadow: `0 0 8px ${activeData.color}` }} />
-            {activeData.subtitle}
-          </p>
+            {/* Achievement / Trophy Subtitle */}
+            <p className="text-lg font-bold font-heading uppercase tracking-wider flex items-center gap-2" style={{ color: activeData.color }}>
+              <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: activeData.color, boxShadow: `0 0 8px ${activeData.color}` }} />
+              {activeData.subtitle}
+            </p>
 
-          {/* Description */}
-          <p className="text-sm text-text-secondary leading-relaxed font-sans max-w-lg">
-            {activeData.desc}
-          </p>
-        </div>
+            {/* Description */}
+            <p className="text-sm text-text-secondary leading-relaxed font-sans max-w-lg">
+              {activeData.desc}
+            </p>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* BOTTOM SECTION: PS5 ACTIVITY CARDS GRID */}
@@ -184,10 +271,24 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
         </div>
 
         <div style={{ position: 'relative', width: '100%' }}>
-          <div className="ps5-activity-grid">
-            <ValorantActivityCards />
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePlanet}
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -25 }}
+              transition={{ duration: 0.35, ease: [0.25, 0.8, 0.25, 1] }}
+              className="ps5-activity-grid"
+            >
+              {activePlanet === 'valorant' ? <ValorantActivityCards /> : <MovieActivityCards />}
+            </motion.div>
+          </AnimatePresence>
         </div>
+      </div>
+
+      {/* Keyboard hints */}
+      <div className="ps5-hints">
+        <span>[←] [→] Toggle Tab</span>
       </div>
     </div>
   );
@@ -378,6 +479,143 @@ const ValorantActivityCards: React.FC = () => {
               <span>Phantom: 47K (22% HS)</span>
               <span>Vandal: 15K (22% HS)</span>
             </div>
+          </div>
+        </div>
+      </motion.div>
+    </>
+  );
+};
+
+// ====================================================
+// BOTTOM CARDS: MOVIE DETAIL WIDGETS
+// ====================================================
+const MovieActivityCards: React.FC = () => {
+  return (
+    <>
+      {/* CARD 1: GENRES & DIRECTORS */}
+      <motion.div 
+        className="ps5-activity-card overflow-hidden"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={0}
+      >
+        <span className="ps5-card-title text-violet-400">Genres & Visionary Directors</span>
+        <div className="flex-1 flex flex-col justify-between mt-1">
+          {/* Header Row: Profile info on left, Film Icon on right */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-base font-bold font-heading text-white tracking-wide">FILM PROFILE</h4>
+              <p className="text-[9px] text-text-muted mt-0.5 font-mono">
+                Focus: Cinematography & Storyboarding
+              </p>
+            </div>
+            <div className="w-[44px] h-[44px] rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 flex-shrink-0">
+              <Film size={20} className="filter drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]" />
+            </div>
+          </div>
+
+          {/* Details Row: Full-width list below */}
+          <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
+            <div>
+              <strong className="text-white">Fav Genres:</strong> Sci-Fi, Psychological Thrillers, Action Espionage
+            </div>
+            <div className="mt-1 border-t border-white-02 pt-1">
+              <strong className="text-white">Key Directors:</strong> Christopher Nolan, Denis Villeneuve, Quentin Tarantino
+            </div>
+            <div className="text-text-muted mt-1.5 text-[8px] flex justify-between border-t border-white-05 pt-1">
+              <span>Ratio: 2.39:1 Anamorphic</span>
+              <span>Audio: Dolby Atmos</span>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* CARD 2: WATCHLIST & RATINGS */}
+      <motion.div 
+        className="ps5-activity-card"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={1}
+      >
+        <span className="ps5-card-title text-purple-400">Classics Watchlist & Ratings</span>
+        <div className="flex-1 flex flex-col justify-center gap-1.5 mt-1 font-mono text-[9px] max-h-[170px] overflow-y-auto">
+          {/* Interstellar */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">INTERSTELLAR</span>
+              <span className="text-[8px] text-text-muted">Nolan • Sci-Fi</span>
+            </div>
+            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">10/10</span>
+          </div>
+
+          {/* Dune: Part Two */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">DUNE: PART TWO</span>
+              <span className="text-[8px] text-text-muted">Villeneuve • Sci-Fi</span>
+            </div>
+            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9.5/10</span>
+          </div>
+
+          {/* Inception */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">INCEPTION</span>
+              <span className="text-[8px] text-text-muted">Nolan • Thriller</span>
+            </div>
+            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9.5/10</span>
+          </div>
+
+          {/* Oppenheimer */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">OPPENHEIMER</span>
+              <span className="text-[8px] text-text-muted">Nolan • Biography</span>
+            </div>
+            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9/10</span>
+          </div>
+
+          {/* Skyfall */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">SKYFALL</span>
+              <span className="text-[8px] text-text-muted">Mendes • Espionage</span>
+            </div>
+            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9/10</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* CARD 3: EDITING & TECHNICAL SPECS */}
+      <motion.div 
+        className="ps5-activity-card"
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={2}
+      >
+        <span className="ps5-card-title text-violet-400">Post-Production & Editing</span>
+        <div className="flex-1 flex flex-col justify-between mt-1 font-mono text-[9px]">
+          <div className="text-text-secondary leading-normal">
+            <strong className="text-white">Segment & Trailer Production:</strong> Experienced in sound mixing, motion graphics, and segment editing (developed for Goonj events).
+          </div>
+
+          <div className="border-t border-white-05 pt-2 mt-2">
+            <div className="flex justify-between text-text-muted mb-1 text-[8px]">
+              <span>SOFTWARE DEPLOYED:</span>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">DaVinci Resolve</span>
+              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">Premiere Pro</span>
+              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">After Effects</span>
+            </div>
+          </div>
+
+          <div className="border-t border-white-05 pt-2 mt-2 text-[8px] text-text-muted flex justify-between">
+            <span>Color Spaces: Rec.709 • LOG</span>
+            <span>VFX: 3D Tracking</span>
           </div>
         </div>
       </motion.div>

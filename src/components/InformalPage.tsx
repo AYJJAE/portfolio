@@ -397,7 +397,7 @@ const ValorantActivityCards: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* CARD 2: PREMIER TEAM ROSTER */}
+      {/* CARD 2: FAVORITE MAPS */}
       <motion.div 
         className="ps5-activity-card"
         variants={cardVariants}
@@ -405,31 +405,51 @@ const ValorantActivityCards: React.FC = () => {
         animate="visible"
         custom={1}
       >
-        <span className="ps5-card-title text-red-400">Premier: PINKPUCCHIESP</span>
+        <span className="ps5-card-title text-red-400">Favorite Maps & Performance</span>
         <div className="flex-1 flex flex-col justify-center gap-1.5 mt-1 font-mono text-[9px] max-h-[170px] overflow-y-auto">
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <span className="font-semibold text-white">AYYJAE #9999</span>
-            <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-1 py-0.2 rounded font-bold text-[8px]">CAPTAIN</span>
+          {/* Fracture: 100% Win Rate */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-emerald-500/05 border border-emerald-500/20">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">FRACTURE (Jett)</span>
+              <span className="text-[8px] text-emerald-400">Record: 13-2</span>
+            </div>
+            <span className="bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">100% WR (1-0)</span>
           </div>
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
-            <span>SAJEED TANDOORI #DRILL</span>
-            <span>MEMBER</span>
+
+          {/* Lotus: 100% Win Rate */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-emerald-500/05 border border-emerald-500/20">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">LOTUS (Jett)</span>
+              <span className="text-[8px] text-emerald-400">Record: 13-4</span>
+            </div>
+            <span className="bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">100% WR (1-0)</span>
           </div>
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
-            <span>Danzarblade #777</span>
-            <span>MEMBER</span>
+
+          {/* Ascent: 0% Win Rate */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-red-500/05 border border-red-500/20">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">ASCENT (Phoenix)</span>
+              <span className="text-[8px] text-red-400">Score: 10-13</span>
+            </div>
+            <span className="bg-red-500/25 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">0% WR (0-1)</span>
           </div>
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
-            <span>RIYAZ WAITER #DRILL</span>
-            <span>MEMBER</span>
+
+          {/* Split: 0% Win Rate */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-red-500/05 border border-red-500/20">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">SPLIT (Raze)</span>
+              <span className="text-[8px] text-red-400">Score: 8-13</span>
+            </div>
+            <span className="bg-red-500/25 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">0% WR (0-1)</span>
           </div>
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
-            <span>TAHIR CHAIWALA #DRILL</span>
-            <span>MEMBER</span>
-          </div>
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05 text-text-secondary">
-            <span>quandaladingle #6969</span>
-            <span>MEMBER</span>
+
+          {/* Pearl: 0% Win Rate */}
+          <div className="flex justify-between items-center p-1.5 rounded bg-red-500/05 border border-red-500/20">
+            <div className="flex flex-col">
+              <span className="font-semibold text-white">PEARL (Sentinel)</span>
+              <span className="text-[8px] text-red-400">Score: 6-13</span>
+            </div>
+            <span className="bg-red-500/25 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">0% WR (0-1)</span>
           </div>
         </div>
       </motion.div>

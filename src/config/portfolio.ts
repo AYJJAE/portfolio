@@ -61,8 +61,8 @@ export interface PortfolioData {
   socials: {
     github?: string;
     linkedin?: string;
-    twitter?: string;
     email?: string;
+    web3formsKey?: string;
   };
 }
 
@@ -356,6 +356,7 @@ export const portfolioData: PortfolioData = {
   socials: {
     github: "https://github.com/AYJJAE",
     linkedin: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
-    email: "aarya.joshi0305@gmail.com"
+    email: "aarya.joshi0305@gmail.com",
+    web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY"
   }
 };

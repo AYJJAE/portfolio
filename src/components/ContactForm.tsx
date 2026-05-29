@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { portfolioData } from '../config/portfolio';
 
 export const ContactForm: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -32,13 +33,33 @@ export const ContactForm: React.FC = () => {
     setStatus('sending');
     setErrorMessage('');
 
-    // Simulate sending message API latency
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1800));
-      setStatus('success');
-      setFormData({ name: '', email: '', message: '' });
-    } catch {
-      setErrorMessage('Failed to send message. Please try again.');
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: portfolioData.socials.web3formsKey || "YOUR_ACCESS_KEY_HERE",
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          subject: `New Portfolio Message from ${formData.name}`,
+          from_name: "Aarya's Portfolio",
+        }),
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setStatus('success');
+        setFormData({ name: '', email: '', message: '' });
+      } else {
+        setErrorMessage(data.message || 'Failed to send message. Please try again.');
+        setStatus('error');
+      }
+    } catch (err) {
+      setErrorMessage('A network error occurred. Please check your connection.');
       setStatus('error');
     }
   };

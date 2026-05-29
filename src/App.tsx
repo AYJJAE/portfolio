@@ -354,58 +354,22 @@ function App() {
             {/* 5.5 UPCOMING SECTION */}
             <section id="upcoming" className="section border border-white-02 bg-cyber-30">
               <div className="container">
-                <div className="text-center max-w-xl mx-auto mb-16">
+                <div className="text-center max-w-2xl mx-auto">
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
-                    Future Plans
+                    Incubation
                   </span>
                   <h2 className="text-3xl sm-text-4xl font-bold mt-2 mb-4 font-heading">
                     Upcoming Ventures
                   </h2>
-                  <p className="text-sm text-text-secondary">
-                    A glimpse into the upcoming projects, academic research, and deep-tech initiatives I am launching next.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md-grid-cols-2 gap-8">
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-100px' }}
-                    transition={{ duration: 0.6 }}
-                    className="glass p-8 rounded-2xl border border-white-05 bg-cyber-30 flex flex-col gap-4"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5 }}
+                    className="glass p-8 rounded-2xl border border-white-05 bg-cyber-30 max-w-lg mx-auto mt-6 shadow-xl"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 rounded-full text-11px font-mono uppercase bg-cyan-10 border border-cyan-50 text-cyan-400 font-bold">
-                        AI & VLSI
-                      </span>
-                      <span className="text-xs text-text-muted">Targeting Q4 2026</span>
-                    </div>
-                    <h3 className="text-xl font-bold font-heading text-white">
-                      Neuromorphic AI Coprocessor
-                    </h3>
-                    <p className="text-sm text-text-secondary">
-                      Designing custom hardware logic elements to accelerate neural network inference at the edge, leveraging VLSI pipelines and neuromorphic architecture designs.
-                    </p>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-100px' }}
-                    transition={{ duration: 0.6, delay: 0.15 }}
-                    className="glass p-8 rounded-2xl border border-white-05 bg-cyber-30 flex flex-col gap-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 rounded-full text-11px font-mono uppercase bg-violet-400 bg-opacity-10 border border-violet-400 border-opacity-30 text-violet-400 font-bold">
-                        Sustainability
-                      </span>
-                      <span className="text-xs text-text-muted">Targeting Q1 2027</span>
-                    </div>
-                    <h3 className="text-xl font-bold font-heading text-white">
-                      EcoTrac: Carbon Accounting Ledger
-                    </h3>
-                    <p className="text-sm text-text-secondary">
-                      Building a decentralized carbon tracing ledger for industrial supply chains, providing tamper-proof audits on ecological footprints using public verification pipelines.
+                    <p className="text-sm text-text-secondary font-mono leading-relaxed">
+                      "Not quite ready to tell you yet, but trust me, it's gonna be worth it!"
                     </p>
                   </motion.div>
                 </div>

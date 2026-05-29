@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Gamepad2, Terminal, Film, Clapperboard } from 'lucide-react';
+import { RotateCcw, Gamepad2, Terminal, Clapperboard, ExternalLink } from 'lucide-react';
 import './InformalPage.css';
 
 interface InformalPageProps {
@@ -492,133 +492,169 @@ const ValorantActivityCards: React.FC = () => {
 const MovieActivityCards: React.FC = () => {
   return (
     <>
-      {/* CARD 1: GENRES & DIRECTORS */}
-      <motion.div 
-        className="ps5-activity-card overflow-hidden"
+      {/* CARD 1: FAV STUFF HOLLYWOOD EDITION */}
+      <motion.a 
+        href="https://www.moctale.in/explore/collection/X6YKFA1H?returnTo=%2Fu%2Fayyjae_03%3Ftab%3Dcollections&sort_by=NEWEST"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ps5-activity-card overflow-hidden hover:no-underline"
         variants={cardVariants}
         initial="hidden"
         animate="visible"
         custom={0}
+        style={{ textDecoration: 'none', color: 'inherit' }}
       >
-        <span className="ps5-card-title text-violet-400">Genres & Visionary Directors</span>
+        <div className="flex justify-between items-start">
+          <span className="ps5-card-title text-violet-400">Moctale Playlist • Movies</span>
+          <ExternalLink size={12} className="text-violet-400 opacity-60 hover:opacity-100 transition-opacity" />
+        </div>
         <div className="flex-1 flex flex-col justify-between mt-1">
-          {/* Header Row: Profile info on left, Film Icon on right */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="text-base font-bold font-heading text-white tracking-wide">FILM PROFILE</h4>
-              <p className="text-[9px] text-text-muted mt-0.5 font-mono">
-                Focus: Cinematography & Storyboarding
-              </p>
+          <div>
+            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Fav Stuff Hollywood Edition</h4>
+            <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
+              This is My list of the best movies i have watched in hollywood.
+            </p>
+          </div>
+
+          <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
+            <div className="flex justify-between items-center py-0.5">
+              <span className="text-white font-semibold">Interstellar</span>
+              <span className="text-text-muted text-[8px]">Nolan</span>
             </div>
-            <div className="w-[44px] h-[44px] rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 flex-shrink-0">
-              <Film size={20} className="filter drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]" />
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">The Martian</span>
+              <span className="text-text-muted text-[8px]">Scott</span>
+            </div>
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">The Matrix</span>
+              <span className="text-text-muted text-[8px]">Wachowskis</span>
+            </div>
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">Harry Potter Series</span>
+              <span className="text-text-muted text-[8px]">Columbus / Yates</span>
             </div>
           </div>
 
-          {/* Details Row: Full-width list below */}
-          <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
-            <div>
-              <strong className="text-white">Fav Genres:</strong> Sci-Fi, Psychological Thrillers, Action Espionage
-            </div>
-            <div className="mt-1 border-t border-white-02 pt-1">
-              <strong className="text-white">Key Directors:</strong> Christopher Nolan, Denis Villeneuve, Quentin Tarantino
-            </div>
-            <div className="text-text-muted mt-1.5 text-[8px] flex justify-between border-t border-white-05 pt-1">
-              <span>Ratio: 2.39:1 Anamorphic</span>
-              <span>Audio: Dolby Atmos</span>
-            </div>
+          <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
+            <span>36 Films Tracked</span>
+            <span className="text-violet-400 font-bold">Open Playlist →</span>
           </div>
         </div>
-      </motion.div>
+      </motion.a>
 
-      {/* CARD 2: WATCHLIST & RATINGS */}
-      <motion.div 
-        className="ps5-activity-card"
+      {/* CARD 2: TV SERIES & ANIME FAVORITES */}
+      <motion.a 
+        href="https://www.moctale.in/u/ayyjae_03?tab=collections"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ps5-activity-card overflow-hidden"
         variants={cardVariants}
         initial="hidden"
         animate="visible"
         custom={1}
+        style={{ textDecoration: 'none', color: 'inherit' }}
       >
-        <span className="ps5-card-title text-purple-400">Classics Watchlist & Ratings</span>
-        <div className="flex-1 flex flex-col justify-center gap-1.5 mt-1 font-mono text-[9px] max-h-[170px] overflow-y-auto">
-          {/* Interstellar */}
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <div className="flex flex-col">
-              <span className="font-semibold text-white">INTERSTELLAR</span>
-              <span className="text-[8px] text-text-muted">Nolan • Sci-Fi</span>
-            </div>
-            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">10/10</span>
+        <div className="flex justify-between items-start">
+          <span className="ps5-card-title text-purple-400">Moctale Playlist • TV & Anime</span>
+          <ExternalLink size={12} className="text-purple-400 opacity-60 hover:opacity-100 transition-opacity" />
+        </div>
+        <div className="flex-1 flex flex-col justify-between mt-1">
+          <div>
+            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Series & Show Favorites</h4>
+            <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
+              Curated collection of top-rated television shows, masterpiece miniseries, and leading anime seasons.
+            </p>
           </div>
 
-          {/* Dune: Part Two */}
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <div className="flex flex-col">
-              <span className="font-semibold text-white">DUNE: PART TWO</span>
-              <span className="text-[8px] text-text-muted">Villeneuve • Sci-Fi</span>
+          <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
+            <div className="flex justify-between items-center py-0.5">
+              <span className="text-white font-semibold">Breaking Bad</span>
+              <span className="text-text-muted text-[8px]">AMC</span>
             </div>
-            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9.5/10</span>
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">Attack on Titan</span>
+              <span className="text-text-muted text-[8px]">MAPPA / Wit</span>
+            </div>
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">Death Note</span>
+              <span className="text-text-muted text-[8px]">Madhouse</span>
+            </div>
+            <div className="flex justify-between items-center py-0.5 border-t border-white-02">
+              <span className="text-white font-semibold">Chernobyl</span>
+              <span className="text-text-muted text-[8px]">HBO</span>
+            </div>
           </div>
 
-          {/* Inception */}
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <div className="flex flex-col">
-              <span className="font-semibold text-white">INCEPTION</span>
-              <span className="text-[8px] text-text-muted">Nolan • Thriller</span>
-            </div>
-            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9.5/10</span>
-          </div>
-
-          {/* Oppenheimer */}
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <div className="flex flex-col">
-              <span className="font-semibold text-white">OPPENHEIMER</span>
-              <span className="text-[8px] text-text-muted">Nolan • Biography</span>
-            </div>
-            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9/10</span>
-          </div>
-
-          {/* Skyfall */}
-          <div className="flex justify-between items-center p-1.5 rounded bg-white-02 border border-white-05">
-            <div className="flex flex-col">
-              <span className="font-semibold text-white">SKYFALL</span>
-              <span className="text-[8px] text-text-muted">Mendes • Espionage</span>
-            </div>
-            <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold text-[8px]">9/10</span>
+          <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
+            <span>Collections Tab</span>
+            <span className="text-purple-400 font-bold">Open Playlist →</span>
           </div>
         </div>
-      </motion.div>
+      </motion.a>
 
-      {/* CARD 3: EDITING & TECHNICAL SPECS */}
-      <motion.div 
-        className="ps5-activity-card"
+      {/* CARD 3: PUBLISHED CRITICAL REVIEWS */}
+      <motion.a 
+        href="https://www.moctale.in/u/ayyjae_03"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ps5-activity-card overflow-hidden"
         variants={cardVariants}
         initial="hidden"
         animate="visible"
         custom={2}
+        style={{ textDecoration: 'none', color: 'inherit' }}
       >
-        <span className="ps5-card-title text-violet-400">Post-Production & Editing</span>
-        <div className="flex-1 flex flex-col justify-between mt-1 font-mono text-[9px]">
-          <div className="text-text-secondary leading-normal">
-            <strong className="text-white">Segment & Trailer Production:</strong> Experienced in sound mixing, motion graphics, and segment editing (developed for Goonj events).
+        <div className="flex justify-between items-start">
+          <span className="ps5-card-title text-violet-400">Published Film Reviews</span>
+          <ExternalLink size={12} className="text-violet-400 opacity-60 hover:opacity-100 transition-opacity" />
+        </div>
+        <div className="flex-1 flex flex-col justify-between mt-1">
+          <div>
+            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Critical Reviews</h4>
+            <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
+              In-depth analyses, performance reviews, and technical cinematic scoring published on my Moctale profile.
+            </p>
           </div>
 
-          <div className="border-t border-white-05 pt-2 mt-2">
-            <div className="flex justify-between text-text-muted mb-1 text-[8px]">
-              <span>SOFTWARE DEPLOYED:</span>
+          <div className="mt-1 border-t border-white-05 pt-1 font-mono text-[9px] max-h-[105px] overflow-y-auto">
+            {/* Oppenheimer */}
+            <div className="py-1 border-b border-white-02">
+              <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
+                <span>OPPENHEIMER</span>
+                <span className="text-amber-400 font-mono text-[8px]">9.0/10</span>
+              </div>
+              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
+                A masterpiece of pacing, tension, and sound editing. Nolan matches history's weight.
+              </p>
             </div>
-            <div className="flex flex-wrap gap-1">
-              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">DaVinci Resolve</span>
-              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">Premiere Pro</span>
-              <span className="bg-white-05 px-2 py-0.5 rounded text-white text-[8px]">After Effects</span>
+            {/* Dune 2 */}
+            <div className="py-1 border-b border-white-02">
+              <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
+                <span>DUNE: PART TWO</span>
+                <span className="text-amber-400 font-mono text-[8px]">9.5/10</span>
+              </div>
+              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
+                Spectacular sci-fi world building. Denis Villeneuve delivers a sensory audio-visual feast.
+              </p>
+            </div>
+            {/* Inception */}
+            <div className="py-1">
+              <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
+                <span>INCEPTION</span>
+                <span className="text-amber-400 font-mono text-[8px]">9.5/10</span>
+              </div>
+              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
+                Perfect execution of a multi-layered screenplay. The editing and soundtrack are stellar.
+              </p>
             </div>
           </div>
 
-          <div className="border-t border-white-05 pt-2 mt-2 text-[8px] text-text-muted flex justify-between">
-            <span>Color Spaces: Rec.709 • LOG</span>
-            <span>VFX: 3D Tracking</span>
+          <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
+            <span>Reviews Dashboard</span>
+            <span className="text-violet-400 font-bold">View Profile →</span>
           </div>
         </div>
-      </motion.div>
+      </motion.a>
     </>
   );
 };

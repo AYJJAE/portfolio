@@ -542,9 +542,9 @@ const MovieActivityCards: React.FC = () => {
         </div>
       </motion.a>
 
-      {/* CARD 2: TV SERIES & ANIME FAVORITES */}
+      {/* CARD 2: FAV STUFF BOLLYWOOD EDITION */}
       <motion.a 
-        href="https://www.moctale.in/u/ayyjae_03?tab=collections"
+        href="https://www.moctale.in/explore/collection/N7WVXYRU?returnTo=%2Fu%2Fayyjae_03%3Ftab%3Dcollections&sort_by=NEWEST"
         target="_blank"
         rel="noopener noreferrer"
         className="ps5-activity-card overflow-hidden"
@@ -555,38 +555,38 @@ const MovieActivityCards: React.FC = () => {
         style={{ textDecoration: 'none', color: 'inherit' }}
       >
         <div className="flex justify-between items-start">
-          <span className="ps5-card-title text-purple-400">Moctale Playlist • TV & Anime</span>
+          <span className="ps5-card-title text-purple-400">Moctale Playlist • Bollywood</span>
           <ExternalLink size={12} className="text-purple-400 opacity-60 hover:opacity-100 transition-opacity" />
         </div>
         <div className="flex-1 flex flex-col justify-between mt-1">
           <div>
-            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Series & Show Favorites</h4>
+            <h4 className="text-sm font-bold font-heading text-white tracking-wide uppercase">Fav Stuff Bollywood Edition</h4>
             <p className="text-[9px] text-text-secondary mt-0.5 leading-normal">
-              Curated collection of top-rated television shows, masterpiece miniseries, and leading anime seasons.
+              This is My list of the best movies i have watched in bollywood.
             </p>
           </div>
 
           <div className="mt-1 border-t border-white-05 pt-1.5 font-mono text-[9px] leading-relaxed text-text-secondary">
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-white font-semibold">Breaking Bad</span>
-              <span className="text-text-muted text-[8px]">AMC</span>
+              <span className="text-white font-semibold">3 Idiots</span>
+              <span className="text-text-muted text-[8px]">Rajkumar Hirani</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Attack on Titan</span>
-              <span className="text-text-muted text-[8px]">MAPPA / Wit</span>
+              <span className="text-white font-semibold">Zindagi Na Milegi Dobara</span>
+              <span className="text-text-muted text-[8px]">Zoya Akhtar</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Death Note</span>
-              <span className="text-text-muted text-[8px]">Madhouse</span>
+              <span className="text-white font-semibold">Yeh Jawaani Hai Deewani</span>
+              <span className="text-text-muted text-[8px]">Ayan Mukerji</span>
             </div>
             <div className="flex justify-between items-center py-0.5 border-t border-white-02">
-              <span className="text-white font-semibold">Chernobyl</span>
-              <span className="text-text-muted text-[8px]">HBO</span>
+              <span className="text-white font-semibold">Tumbbad</span>
+              <span className="text-text-muted text-[8px]">Rahi Anil Barve</span>
             </div>
           </div>
 
           <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
-            <span>Collections Tab</span>
+            <span>Bollywood Favorites</span>
             <span className="text-purple-400 font-bold">Open Playlist →</span>
           </div>
         </div>

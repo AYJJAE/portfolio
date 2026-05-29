@@ -98,7 +98,7 @@ const planets = [
     topColor: '#ff4655', 
     bottomColor: '#5b21b6', 
     subtitle: 'i am good i guess', 
-    desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', 
+    desc: 'Avaneesh Gawde is incredibly bad at Valorant. Known for consistent bottom-fragging, missing point-blank shots, flashing teammates, and throwing rounds when victory is in sight.', 
     bgImage: '/informal/valorant.jpg' 
   },
   { 

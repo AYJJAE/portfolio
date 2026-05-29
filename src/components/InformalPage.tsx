@@ -97,7 +97,7 @@ const planets = [
     color: '#ff4655', 
     topColor: '#ff4655', 
     bottomColor: '#5b21b6', 
-    subtitle: 'Matchmaking Rank: Ascendant I • Team Captain: AYYJAE#9999', 
+    subtitle: 'i am good i guess', 
     desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', 
     bgImage: '/informal/valorant.jpg' 
   },

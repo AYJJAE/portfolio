@@ -22,17 +22,72 @@ const levelBadgeColor = (level: string) => {
   return { bg: 'rgba(6, 182, 212, 0.10)', border: 'rgba(6, 182, 212, 0.3)', text: '#22d3ee' };
 };
 
+const levelLetter = (level: string) => {
+  const l = level.toLowerCase();
+  if (l === 'national') return 'N';
+  if (l === 'state') return 'S';
+  if (l === 'inter-college') return 'IC';
+  if (l === 'college') return 'C';
+  if (l === 'inter-school') return 'IS';
+  return l.substring(0, 2).toUpperCase();
+};
+
 export const CompetitionTable: React.FC = () => {
   const competitions = portfolioData.competitions;
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Table wrapper for horizontal scroll on mobile */}
+      {/* Legend */}
+      <div 
+        style={{ 
+          display: 'flex', 
+          flexWrap: 'wrap', 
+          gap: '12px', 
+          alignItems: 'center',
+          justifyContent: 'flex-start', 
+          marginBottom: '1rem', 
+          padding: '0.625rem 1rem',
+          background: 'rgba(255, 255, 255, 0.02)',
+          border: '1px solid rgba(255, 255, 255, 0.05)',
+          borderRadius: '12px',
+          fontSize: '10px'
+        }}
+        className="font-mono text-text-secondary"
+      >
+        <span style={{ fontWeight: 600, color: '#f3f4f6', marginRight: '4px' }}>LEVEL LEGEND:</span>
+        {[
+          { text: 'National', key: 'N', color: levelBadgeColor('National') },
+          { text: 'State', key: 'S', color: levelBadgeColor('State') },
+          { text: 'Inter-College', key: 'IC', color: levelBadgeColor('Inter-College') },
+          { text: 'College', key: 'C', color: levelBadgeColor('College') },
+          { text: 'Inter-School', key: 'IS', color: levelBadgeColor('Inter-School') }
+        ].map(item => (
+          <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '8.5px',
+              fontWeight: 800,
+              padding: '1px 4.5px',
+              borderRadius: '3px',
+              background: item.color.bg,
+              border: `1px solid ${item.color.border}`,
+              color: item.color.text,
+              minWidth: '15px',
+              height: '14px'
+            }}>{item.key}</span>
+            <span>{item.text}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Table wrapper */}
       <div style={{ overflowX: 'auto' }} className="rounded-2xl border border-white-04">
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '550px' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-              {['Event', 'Placement', 'Level', 'Year', 'Prize'].map((h) => (
+              {['Event', 'Placement', 'Prize'].map((h) => (
                 <th
                   key={h}
                   style={{
@@ -74,9 +129,32 @@ export const CompetitionTable: React.FC = () => {
                     (e.currentTarget as HTMLElement).style.background = 'transparent';
                   }}
                 >
-                  {/* Event */}
+                  {/* Event & Level Consolidated */}
                   <td style={{ padding: '0.75rem 1rem', fontSize: '0.8125rem', fontWeight: 500, color: '#f3f4f6' }}>
-                    {comp.event}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>{comp.event}</span>
+                      <span
+                        title={comp.level}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '8.5px',
+                          fontWeight: 800,
+                          padding: '1px 5px',
+                          borderRadius: '4px',
+                          background: lb.bg,
+                          border: `1px solid ${lb.border}`,
+                          color: lb.text,
+                          minWidth: '16px',
+                          height: '14px',
+                          flexShrink: 0
+                        }}
+                        className="font-mono"
+                      >
+                        {levelLetter(comp.level)}
+                      </span>
+                    </div>
                   </td>
 
                   {/* Placement */}
@@ -94,35 +172,6 @@ export const CompetitionTable: React.FC = () => {
                       {ps.icon}
                       {comp.placement}
                     </span>
-                  </td>
-
-                  {/* Level */}
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        fontSize: '10px',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        padding: '3px 10px',
-                        borderRadius: '6px',
-                        background: lb.bg,
-                        border: `1px solid ${lb.border}`,
-                        color: lb.text,
-                      }}
-                      className="font-mono"
-                    >
-                      {comp.level}
-                    </span>
-                  </td>
-
-                  {/* Year */}
-                  <td
-                    style={{ padding: '0.75rem 1rem', fontSize: '0.8125rem', color: '#9ca3af' }}
-                    className="font-mono"
-                  >
-                    {comp.year}
                   </td>
 
                   {/* Prize */}

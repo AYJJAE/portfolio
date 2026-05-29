@@ -1,0 +1,333 @@
+/* PS5 Console Dashboard UI Stylesheet */
+
+.ps5-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #04060a;
+  color: #f3f4f6;
+  font-family: 'Outfit', sans-serif;
+  overflow: hidden;
+  z-index: 100;
+}
+
+/* Dynamically crossfading fullscreen backgrounds */
+.ps5-bg-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), transform 1.2s ease-out;
+  pointer-events: none;
+  z-index: 0;
+  transform: scale(1.02);
+}
+
+.ps5-bg-overlay.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Background Gradients/Glows for each game */
+.bg-ps5-valorant {
+  background: radial-gradient(circle at 70% 30%, rgba(255, 70, 85, 0.15) 0%, transparent 60%),
+              radial-gradient(circle at 10% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+              #07080d;
+}
+
+.bg-ps5-fortnite {
+  background: radial-gradient(circle at 70% 35%, rgba(6, 182, 212, 0.15) 0%, transparent 60%),
+              radial-gradient(circle at 20% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+              #060a12;
+}
+
+.bg-ps5-spiderman {
+  background: radial-gradient(circle at 70% 40%, rgba(239, 68, 68, 0.18) 0%, transparent 60%),
+              #07070b;
+}
+
+.bg-ps5-bond {
+  background: radial-gradient(circle at 75% 30%, rgba(16, 185, 129, 0.12) 0%, transparent 65%),
+              #040a06;
+}
+
+.bg-ps5-gta {
+  background: linear-gradient(to right, #04060a 0%, #04060a 45%, rgba(4,6,10,0.8) 65%, transparent 100%),
+              url("/gta_bg.png") no-repeat right center / cover;
+}
+
+.bg-ps5-space {
+  background: radial-gradient(circle at 80% 30%, rgba(139, 92, 246, 0.18) 0%, transparent 60%),
+              radial-gradient(circle at 20% 70%, rgba(236, 72, 153, 0.08) 0%, transparent 50%),
+              #06060c;
+}
+
+.bg-ps5-antigravity {
+  background: radial-gradient(circle at 70% 30%, rgba(34, 211, 238, 0.15) 0%, transparent 60%),
+              #05080f;
+}
+
+.bg-ps5-aviation {
+  background: radial-gradient(circle at 70% 30%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
+              #040810;
+}
+
+/* Console Header elements */
+.ps5-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  padding: 0 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 30;
+}
+
+.ps5-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Horizontally scrollable game row */
+.ps5-game-row {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 10px;
+  max-width: 70vw;
+  overflow-x: auto;
+}
+
+.ps5-game-row::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for premium console feel */
+}
+
+/* Premium game card cover tiles */
+.ps5-game-card {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  outline: none;
+}
+
+.ps5-game-card:hover {
+  transform: scale(1.08) translateY(-3px);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.ps5-game-card.active {
+  transform: scale(1.22) translateY(-6px);
+  background-color: #0c0f1a;
+  color: #ffffff;
+  border-color: var(--color-primary, #ffffff);
+  box-shadow: 0 0 25px var(--color-primary, rgba(255, 255, 255, 0.35)), 0 8px 16px rgba(0, 0, 0, 0.5);
+  z-index: 5;
+}
+
+/* Shared sliding active dot below tile */
+.ps5-active-dot-shared {
+  z-index: 10;
+}
+
+/* PS5 Hero display styling */
+.ps5-hero {
+  position: absolute;
+  top: 155px;
+  left: 3rem;
+  max-width: 550px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.ps5-play-btn {
+  background-color: #ffffff !important;
+  color: #07080d !important;
+  font-weight: 800 !important;
+  font-size: 0.85rem !important;
+  padding: 0.85rem 2.25rem !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 0 20px var(--btn-glow-color, rgba(255, 255, 255, 0.25)) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border: none !important;
+  font-family: 'Outfit', sans-serif !important;
+  letter-spacing: 0.05em;
+}
+
+.ps5-play-btn:hover {
+  transform: scale(1.05) translateY(-2px) !important;
+  box-shadow: 0 0 30px var(--btn-glow-color, rgba(255, 255, 255, 0.55)) !important;
+  background-color: #f3f4f6 !important;
+}
+
+/* Activity Cards Grid along bottom of page */
+.ps5-bottom-section {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 3rem;
+  right: 3rem;
+  z-index: 10;
+}
+
+.ps5-cards-header {
+  font-size: 0.75rem;
+  font-mono: true;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ps5-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  height: 295px;
+}
+
+/* PS5 Activity / Achievement cards */
+.ps5-activity-card {
+  background: rgba(12, 17, 28, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ps5-activity-card:hover {
+  transform: translateY(-5px) scale(1.01);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.02);
+}
+
+/* Scrollbar styling for activity cards */
+.ps5-activity-card::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ps5-activity-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ps5-activity-card::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+.ps5-activity-card::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Card titles */
+.ps5-card-title {
+  font-size: 0.7rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+/* Layout modifications for specific inside widgets */
+.ps5-terminal-mini {
+  background: rgba(4, 15, 8, 0.5) !important;
+  border: 1px solid rgba(16, 185, 129, 0.2) !important;
+  box-shadow: none !important;
+  min-height: auto !important;
+  height: 150px;
+}
+
+/* Radar & Cockpit cards inside the bottom grid */
+.ps5-cockpit-widget {
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Star Fact Toast for PS5 style alerts */
+.ps5-fact-alert {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.95);
+  color: #07080d;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+  max-width: 380px;
+  display: flex;
+  gap: 1rem;
+  z-index: 1000;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive adjustments for PS5 screen dimensions */
+@media (max-width: 1024px) {
+  .ps5-activity-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    height: auto;
+    max-height: 40vh;
+    overflow-y: auto;
+    padding-bottom: 20px;
+  }
+  
+  .ps5-bottom-section {
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 1rem;
+  }
+  
+  .ps5-hero {
+    left: 1.5rem;
+    top: 110px;
+    max-width: calc(100% - 3rem);
+  }
+  
+  .ps5-header {
+    padding: 0 1.5rem;
+    height: 70px;
+  }
+}
+
+/* Keyboard hint styles */
+.ps5-hints {
+  position: absolute;
+  bottom: 12px;
+  right: 3rem;
+  font-size: 0.65rem;
+  font-mono: true;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.3);
+  z-index: 30;
+  display: flex;
+  gap: 1rem;
+}

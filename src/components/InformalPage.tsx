@@ -616,41 +616,41 @@ const MovieActivityCards: React.FC = () => {
             </p>
           </div>
 
-          <div className="mt-1 border-t border-white-05 pt-1 font-mono text-[9px] max-h-[105px] overflow-y-auto">
-            {/* Oppenheimer */}
+          <div className="mt-1 border-t border-white-05 pt-1 font-mono text-[9px] max-h-[125px] overflow-y-auto">
+            {/* Spider-Noir */}
             <div className="py-1 border-b border-white-02">
               <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
-                <span>OPPENHEIMER</span>
-                <span className="text-amber-400 font-mono text-[8px]">9.0/10</span>
+                <span>SPIDER-NOIR (2028)</span>
+                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1 py-0.5 rounded font-bold text-[7px]">GO FOR IT</span>
               </div>
-              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
-                A masterpiece of pacing, tension, and sound editing. Nolan matches history's weight.
+              <p className="text-[8px] text-text-secondary mt-0.5">
+                Spiderman without Spiderman, IFYKWIM
               </p>
             </div>
-            {/* Dune 2 */}
+            {/* Dhurandhar: The Revenge */}
             <div className="py-1 border-b border-white-02">
               <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
-                <span>DUNE: PART TWO</span>
-                <span className="text-amber-400 font-mono text-[8px]">9.5/10</span>
+                <span>DHURANDHAR: THE REVENGE (2026)</span>
+                <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1 py-0.5 rounded font-bold text-[7px]">PERFECTION</span>
               </div>
-              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
-                Spectacular sci-fi world building. Denis Villeneuve delivers a sensory audio-visual feast.
+              <p className="text-[8px] text-text-secondary mt-0.5">
+                Aaj Sablog Side Me hatenge , Witnessed PEAK CINEMA , What a beautiful way to wrap up the story 😭🔥
               </p>
             </div>
-            {/* Inception */}
+            {/* Happy Patel */}
             <div className="py-1">
               <div className="flex justify-between items-center font-bold text-white text-[8.5px]">
-                <span>INCEPTION</span>
-                <span className="text-amber-400 font-mono text-[8px]">9.5/10</span>
+                <span>HAPPY PATEL: KHATARNAK JASOOS (2026)</span>
+                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1 py-0.5 rounded font-bold text-[7px]">GO FOR IT</span>
               </div>
-              <p className="text-[8px] text-text-secondary mt-0.5 line-clamp-1">
-                Perfect execution of a multi-layered screenplay. The editing and soundtrack are stellar.
+              <p className="text-[8px] text-text-secondary mt-0.5">
+                Random bullshit Go summarised in a movie , humour is subjective but there is something for everyone
               </p>
             </div>
           </div>
 
           <div className="text-text-muted text-[8px] flex justify-between border-t border-white-05 pt-1 mt-1">
-            <span>Reviews Dashboard</span>
+            <span>3 Reviews Published</span>
             <span className="text-violet-400 font-bold">View Profile →</span>
           </div>
         </div>

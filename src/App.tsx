@@ -16,7 +16,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { Timeline } from './components/Timeline';
 import { ContactForm } from './components/ContactForm';
 import { TextType } from './components/TextType';
-import { GithubIcon, LinkedinIcon, TwitterIcon } from './components/BrandIcons';
+import { GithubIcon, LinkedinIcon } from './components/BrandIcons';
 import { ProfileCard } from './components/ProfileCard';
 import { InformalPage } from './components/InformalPage';
 import { CompetitionTable } from './components/CompetitionTable';
@@ -442,17 +442,6 @@ function App() {
                           aria-label="LinkedIn Profile"
                         >
                           <LinkedinIcon size={18} />
-                        </a>
-                      )}
-                      {portfolioData.socials.twitter && (
-                        <a
-                          href={portfolioData.socials.twitter}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-10 h-10 rounded-full bg-white-03 border border-white-06 flex items-center justify-center text-text-secondary hover-text-white hover-bg-white-05 transition-all clickable"
-                          aria-label="Twitter Profile"
-                        >
-                          <TwitterIcon size={18} />
                         </a>
                       )}
                     </div>

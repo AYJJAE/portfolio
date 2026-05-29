@@ -356,7 +356,6 @@ export const portfolioData: PortfolioData = {
   socials: {
     github: "https://github.com/AYJJAE",
     linkedin: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
-    twitter: "https://twitter.com",
     email: "aarya.joshi0305@gmail.com"
   }
 };

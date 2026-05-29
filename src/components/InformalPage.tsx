@@ -87,7 +87,8 @@ const AscendantBadge: React.FC = () => (
   <img 
     src="/informal/ascendant.png" 
     alt="Ascendant I Rank" 
-    className="w-[60px] h-[60px] object-contain filter drop-shadow-[0_0_8px_rgba(16,185,129,0.3)] flex-shrink-0"
+    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+    className="filter drop-shadow-[0_0_8px_rgba(16,185,129,0.3)] flex-shrink-0"
   />
 );
 

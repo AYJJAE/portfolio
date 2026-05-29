@@ -84,18 +84,11 @@ const SpaceCanvas: React.FC = () => {
 // VECTOR BADGES
 // ----------------------------------------------------
 const AscendantBadge: React.FC = () => (
-  <svg viewBox="0 0 100 120" className="w-20 h-24 filter drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
-    <polygon points="50,10 90,40 90,80 50,110 10,80 10,40" fill="none" stroke="#10b981" strokeWidth="2.5" />
-    <polygon points="50,20 80,45 80,75 50,100 20,75 20,45" fill="rgba(16,185,129,0.1)" stroke="#34d399" strokeWidth="1" />
-    <polygon points="50,35 70,50 70,70 50,85 30,70 30,50" fill="url(#asc-gradient)" />
-    <defs>
-      <linearGradient id="asc-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#059669" />
-        <stop offset="50%" stopColor="#10b981" />
-        <stop offset="100%" stopColor="#34d399" />
-      </linearGradient>
-    </defs>
-  </svg>
+  <img 
+    src="/informal/ascendant.png" 
+    alt="Ascendant I Rank" 
+    className="w-[60px] h-[60px] object-contain filter drop-shadow-[0_0_8px_rgba(16,185,129,0.3)] flex-shrink-0"
+  />
 );
 
 const FortniteIsland: React.FC = () => (
@@ -370,30 +363,50 @@ const ValorantActivityCards: React.FC = () => {
     <>
       {/* CARD 1: MM RANK BADGE & COMPETITIVE RATING */}
       <motion.div 
-        className="ps5-activity-card"
+        className="ps5-activity-card overflow-hidden"
         variants={cardVariants}
         initial="hidden"
         animate="visible"
         custom={0}
       >
         <span className="ps5-card-title text-violet-400">Competitive Rating Overview</span>
-        <div className="flex-1 flex items-center justify-between mt-1">
-          <div>
-            <h4 className="text-lg font-bold font-heading text-white">ASCENDANT I</h4>
-            <p className="text-[10px] text-text-muted mt-0.5 font-mono">
-              Peak: Ascendant II • Level 811
-            </p>
-            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-mono leading-tight">
-              <div>K/D: <span className="text-white font-bold">0.93</span></div>
-              <div>Win %: <span className="text-white font-bold">33.3%</span></div>
-              <div>ACS: <span className="text-white font-bold">227.3</span></div>
-              <div>KAST: <span className="text-white font-bold">69.6%</span></div>
-              <div className="col-span-2 text-text-muted mt-1 text-[9px]">
-                Matches: 6 • ADR: 143.6
+        <div className="flex-1 flex flex-col justify-between mt-1">
+          {/* Header Row: Rank info on left, Badge on right */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-base font-bold font-heading text-white tracking-wide">ASCENDANT I</h4>
+              <p className="text-[9px] text-text-muted mt-0.5 font-mono">
+                Peak: Ascendant II • Level 811
+              </p>
+            </div>
+            <AscendantBadge />
+          </div>
+
+          {/* Stats Row: Full-width grid below */}
+          <div className="mt-1 border-t border-white-05 pt-1.5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-mono leading-tight">
+              <div className="flex justify-between">
+                <span className="text-text-muted">K/D:</span>
+                <span className="text-white font-bold">0.93</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-text-muted">Win %:</span>
+                <span className="text-white font-bold">33.3%</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-text-muted">ACS:</span>
+                <span className="text-white font-bold">227.3</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-text-muted">KAST:</span>
+                <span className="text-white font-bold">69.6%</span>
               </div>
             </div>
+            <div className="text-text-muted mt-1.5 text-[9px] font-mono flex justify-between border-t border-white-05 pt-1">
+              <span>Matches: 6</span>
+              <span>ADR: 143.6</span>
+            </div>
           </div>
-          <AscendantBadge />
         </div>
       </motion.div>
 

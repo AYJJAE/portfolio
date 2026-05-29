@@ -445,7 +445,7 @@ const ValorantActivityCards: React.FC = () => {
               <button
                 key={a.id}
                 onClick={() => setActiveAgent(a.id)}
-                className={`px-2 py-0.5 rounded text-[9px] font-heading font-semibold clickable ${activeAgent === a.id ? 'bg-red-500 text-white' : 'bg-white-05 text-text-secondary hover:text-white'}`}
+                className={`agent-tab-btn clickable ${activeAgent === a.id ? 'active' : ''}`}
               >
                 {a.name.toUpperCase()}
               </button>
@@ -458,7 +458,7 @@ const ValorantActivityCards: React.FC = () => {
               <div key={a.id} className="flex flex-col gap-0.5 text-[10px] leading-tight">
                 <div className="flex justify-between text-white font-mono">
                   <span className="font-bold">{a.name} ({a.matches}m)</span>
-                  <span className="text-text-muted text-[9px]">{a.role}</span>
+                  <span className="text-text-secondary text-[9px]">{a.role}</span>
                 </div>
                 <div className="text-text-secondary font-mono text-[9px]">
                   ACS: <strong className="text-white">{a.acs}</strong> • WR: <strong className="text-white">{a.wr}</strong> • K/D: <strong className="text-white">{a.kd}</strong>
@@ -475,7 +475,7 @@ const ValorantActivityCards: React.FC = () => {
               <span>HS Accuracy: <strong className="text-emerald-400">23.9%</strong></span>
               <span>Body: 71.7% • Legs: 5.2%</span>
             </div>
-            <div className="flex justify-between text-text-muted text-[8px] mt-0.5">
+            <div className="flex justify-between text-text-secondary text-[8px] mt-0.5 opacity-80">
               <span>Phantom: 47K (22% HS)</span>
               <span>Vandal: 15K (22% HS)</span>
             </div>

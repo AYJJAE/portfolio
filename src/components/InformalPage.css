@@ -435,3 +435,32 @@
   display: flex;
   gap: 1rem;
 }
+
+/* Agent selection tabs */
+.agent-tab-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  outline: none;
+}
+
+.agent-tab-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.agent-tab-btn.active {
+  background: #ff4655 !important;
+  color: #ffffff !important;
+  border-color: #ff4655 !important;
+  box-shadow: 0 0 12px rgba(255, 70, 85, 0.45) !important;
+}
+

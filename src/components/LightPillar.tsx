@@ -88,14 +88,14 @@ export const LightPillar: React.FC<LightPillarProps> = ({
     if (isMobile && quality !== 'low') effectiveQuality = 'low';
 
     const qualitySettings = {
-      low: { iterations: 24, waveIterations: 1, pixelRatio: 0.5, precision: 'mediump', stepMultiplier: 1.5 },
-      medium: { iterations: 40, waveIterations: 2, pixelRatio: 0.65, precision: 'mediump', stepMultiplier: 1.2 },
+      low: { iterations: 12, waveIterations: 1, pixelRatio: 0.5, precision: 'mediump', stepMultiplier: 1.6 },
+      medium: { iterations: 24, waveIterations: 1, pixelRatio: 0.75, precision: 'mediump', stepMultiplier: 1.3 },
       high: {
-        iterations: 80,
-        waveIterations: 4,
-        pixelRatio: Math.min(window.devicePixelRatio, 2),
+        iterations: 36,
+        waveIterations: 2,
+        pixelRatio: Math.min(window.devicePixelRatio, 1.25),
         precision: 'highp',
-        stepMultiplier: 1.0
+        stepMultiplier: 1.1
       }
     };
 

@@ -289,7 +289,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Responsive adjustments for PS5 screen dimensions */
+/* Responsive adjustments for tablet dimensions */
 @media (max-width: 1024px) {
   .ps5-activity-grid {
     grid-template-columns: 1fr;
@@ -315,6 +315,92 @@
   .ps5-header {
     padding: 0 1.5rem;
     height: 70px;
+  }
+}
+
+/* Responsive adjustments for mobile devices */
+@media (max-width: 768px) {
+  .ps5-container {
+    overflow-y: auto !important;
+  }
+  
+  .ps5-header {
+    flex-direction: column !important;
+    height: auto !important;
+    padding: 0.75rem 1rem !important;
+    gap: 0.75rem !important;
+    align-items: stretch !important;
+    background: rgba(4, 6, 10, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  
+  .ps5-nav-group {
+    justify-content: center !important;
+    width: 100%;
+  }
+  
+  .ps5-nav-group button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .ps5-game-row {
+    max-width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 4px 0 !important;
+    gap: 0.85rem !important;
+  }
+  
+  /* Hide the stable status text on mobile to save vertical space */
+  .ps5-header > div.text-xs {
+    display: none !important;
+  }
+
+  .ps5-hero {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-top: 155px !important; /* clear the floating stacked header */
+    padding: 0 1.25rem !important;
+    max-width: 100% !important;
+  }
+
+  .ps5-hero h1 {
+    font-size: 3rem !important; /* Make title readable on mobile screens */
+    letter-spacing: 0.08em !important;
+  }
+
+  .ps5-hero p.text-lg {
+    font-size: 0.85rem !important;
+  }
+
+  .ps5-bottom-section {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    margin-top: 2rem !important;
+    padding: 0 1.25rem 3rem 1.25rem !important;
+  }
+
+  .ps5-activity-grid {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    gap: 1rem !important;
+  }
+  
+  .ps5-activity-card {
+    height: auto !important;
+    min-height: 160px;
+    padding: 1.25rem !important;
+  }
+
+  .ps5-hints {
+    display: none !important; /* keyboard shortcuts aren't needed on mobile touch screen */
   }
 }
 

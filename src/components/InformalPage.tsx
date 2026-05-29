@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   RotateCcw, Gamepad2, Activity, 
-  Lock, Globe, Atom, Plane, X, Sparkles, 
-  Terminal, ShieldAlert, Award, RefreshCw, Send, CheckCircle, Play
+  Lock, Globe, Atom, Plane,
+  Terminal, ShieldAlert, Award, RefreshCw, Send, CheckCircle
 } from 'lucide-react';
 import './InformalPage.css';
 
@@ -12,50 +12,6 @@ interface InformalPageProps {
 }
 
 // ----------------------------------------------------
-// STAR FACTS DATABASE
-// ----------------------------------------------------
-const STAR_FACTS = [
-  "The SR-71 Blackbird flew so fast that the friction with the air heated its titanium skin to over 500°F (260°C), causing the airframe to expand by several inches during flight!",
-  "A day on Venus is longer than a year. Venus takes 243 Earth days to rotate once on its axis, but only 225 Earth days to travel around the Sun.",
-  "The Voyager 1 spacecraft, launched in 1977, is currently over 15 billion miles from Earth, traveling through interstellar space at 38,000 mph.",
-  "Black holes don't suck things in like vacuums. If you replaced the Sun with a black hole of the exact same mass, Earth would orbit it normally without falling in!",
-  "In Valorant lore, the Kingdom Corporation controls 85% of global power and harvests Radianite, a substance that gives agents their abilities.",
-  "The Concorde's nose drooped down by 12.5 degrees during takeoff and landing to give pilots better visibility of the runway.",
-  "Fortnite's first live concert featuring Marshmello in 2019 was attended by over 10.7 million concurrent players in-game.",
-  "A neutron star is so dense that a single teaspoon of its material would weigh about 6 billion tons on Earth!",
-  "James Bond's code name '007' was inspired by the real-world English spy and polymath John Dee, who signed his letters to Queen Elizabeth I with '007' to represent eyes.",
-  "According to the Kardashev scale, a Type II civilization can harvest the entire energy output of its host star using structures like a Dyson Sphere."
-];
-
-// ----------------------------------------------------
-// SECRETS FOR THE VAULT
-// ----------------------------------------------------
-const SECRET_PROJECTS = [
-  {
-    id: 'chronos',
-    title: 'Project Chronos',
-    desc: 'Quantum-state temporal simulator designed to map causality loops and gravity distortions around singularities.',
-    status: 'CLASSIFIED',
-    clearance: 'LEVEL 9',
-    color: '#a78bfa'
-  },
-  {
-    id: 'icarus',
-    title: 'Project Icarus',
-    desc: 'Solar-sail navigation matrix capable of laser-accelerated interstellar propulsion up to 0.2c.',
-    status: 'THEORETICAL',
-    clearance: 'LEVEL 8',
-    color: '#fbbf24'
-  },
-  {
-    id: 'singularity',
-    title: 'Project Singularity',
-    desc: 'Autonomous neuro-symbolic cognitive fabric orchestrating code structures in real-time.',
-    status: 'ACTIVE EXPERIMENT',
-    clearance: 'OVER-RIDE',
-    color: '#22d3ee'
-  }
-];
 
 // ----------------------------------------------------
 // SUBCOMPONENT: SPACE CANVAS BACKGROUND
@@ -171,40 +127,24 @@ const SpideySkyline: React.FC = () => (
 );
 
 // ----------------------------------------------------
+// CONSOLE NAVIGATION CONFIG
+// ----------------------------------------------------
+const planets = [
+  { id: 'valorant', name: 'Valorant', icon: Gamepad2, color: '#ff4655', topColor: '#ff4655', bottomColor: '#5b21b6', subtitle: 'Matchmaking Rank: Ascendant I • Team Captain: AYYJAE#9999', desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', bgImage: '/informal/valorant.jpg' },
+  { id: 'fortnite', name: 'Fortnite', icon: Award, color: '#00f0ff', topColor: '#00f0ff', bottomColor: '#065f46', subtitle: 'Casual Sandbox • Zero Build & Creative Mode', desc: 'Exploring interactive sandbox map construction, participating in live seasonal cinematic events, and dropping in with squadmates in Zero Build mode.', bgImage: '/informal/fortnite.jpg' },
+  { id: 'spiderman', name: 'Spider-Man', icon: Activity, color: '#ef4444', topColor: '#ef4444', bottomColor: '#08080f', subtitle: 'Marvel Trilogy • 100% Completed Archives', desc: 'Full completion dossiers of Insomniac Games Spider-Man, Miles Morales, and Spider-Man 2. Deep appreciation for character scripting and narrative design.', bgImage: '/informal/spiderman.jpg' },
+  { id: 'bond', name: 'James Bond', icon: ShieldAlert, color: '#10b981', topColor: '#10b981', bottomColor: '#064e3b', subtitle: 'Active Playthrough: 007 First Light', desc: 'Deploying stealth pathways and double-O tactical operations. Specializing in stealth metrics and Q-branch gadgets analysis.', bgImage: '/informal/bond.jpg' },
+  { id: 'gta', name: 'GTA VI', icon: Lock, color: '#ec4899', topColor: '#ec4899', bottomColor: '#f97316', subtitle: 'Leonida Mission: Under Preparation', desc: 'Waiting for the return to the neon-drenched streets of Vice City. Tracking trailers, spec mechanics, map layouts, and counting down to the heist.', bgImage: '/gta_bg.png' },
+  { id: 'space', name: 'Space & Sci-Fi', icon: Globe, color: '#8b5cf6', topColor: '#8b5cf6', bottomColor: '#db2777', subtitle: 'Cosmic Index • Kardashev Type II Studies', desc: 'Deeply fascinated by interstellar travel limits, Advanced Warp Propulsion drives, black hole event horizon mechanics, and future space exploration.', bgImage: '/informal/space.jpg' },
+  { id: 'antigravity', name: 'Anti-Gravity Lab', icon: Atom, color: '#22d3ee', topColor: '#22d3ee', bottomColor: '#1e1b4b', subtitle: 'Quantum Matrix Grid System Engaged', desc: 'A laboratory setup to simulate local space curvature distortion fields, graviton nets, and particle acceleration.', bgImage: '/informal/antigravity.jpg' },
+  { id: 'aviation', name: 'Aviation', icon: Plane, color: '#fbbf24', topColor: '#fbbf24', bottomColor: '#1e3a8a', subtitle: 'Aerospace Engineering • Supersonic Flight Deck', desc: 'Studying attitudinal horizon cockpit instruments, aerodynamic airframes, and technical specifications of historic surveillance and fighter aircraft.', bgImage: '/informal/aviation.jpg' },
+];
+
+// ----------------------------------------------------
 // MAIN COMPONENT
 // ----------------------------------------------------
 export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
   const [activePlanet, setActivePlanet] = useState<string>('valorant');
-  
-  // Konami Vault
-  const [keyHistory, setKeyHistory] = useState<string[]>([]);
-  const [vaultUnlocked, setVaultUnlocked] = useState(false);
-
-  // Active Fact Star
-  const [factToast, setFactToast] = useState<{ visible: boolean; text: string }>({ visible: false, text: '' });
-  const [activeStarId, setActiveStarId] = useState<number | null>(null);
-
-  const activeStars = [
-    { id: 1, top: '24%', left: '80%' },
-    { id: 2, top: '48%', left: '92%' },
-    { id: 3, top: '15%', left: '5%' },
-    { id: 4, top: '80%', left: '2%' },
-    { id: 5, top: '92%', left: '94%' },
-  ];
-
-  // ----------------------------------------------------
-  // CONSOLE NAVIGATION CONFIG
-  // ----------------------------------------------------
-  const planets = [
-    { id: 'valorant', name: 'Valorant', icon: Gamepad2, color: '#ff4655', topColor: '#ff4655', bottomColor: '#5b21b6', subtitle: 'Matchmaking Rank: Ascendant • E-Sports Enthusiast', desc: 'Active player in high-tier matchmaking, analyzing VCT Pacific and Americas tournament frameworks. Mechanical precision and tactical agent coordination form Aaryas primary gaming arsenal.', bgImage: '/informal/valorant.jpg' },
-    { id: 'fortnite', name: 'Fortnite', icon: Award, color: '#00f0ff', topColor: '#00f0ff', bottomColor: '#065f46', subtitle: 'Casual Sandbox • Zero Build & Creative Mode', desc: 'Exploring interactive sandbox map construction, participating in live seasonal cinematic events, and dropping in with squadmates in Zero Build mode.', bgImage: '/informal/fortnite.jpg' },
-    { id: 'spiderman', name: 'Spider-Man', icon: Activity, color: '#ef4444', topColor: '#ef4444', bottomColor: '#08080f', subtitle: 'Marvel Trilogy • 100% Completed Archives', desc: 'Full completion dossiers of Insomniac Games Spider-Man, Miles Morales, and Spider-Man 2. Deep appreciation for character scripting and narrative design.', bgImage: '/informal/spiderman.jpg' },
-    { id: 'bond', name: 'James Bond', icon: ShieldAlert, color: '#10b981', topColor: '#10b981', bottomColor: '#064e3b', subtitle: 'Active Playthrough: 007 First Light', desc: 'Deploying stealth pathways and double-O tactical operations. Specializing in stealth metrics and Q-branch gadgets analysis.', bgImage: '/informal/bond.jpg' },
-    { id: 'gta', name: 'GTA VI', icon: Lock, color: '#ec4899', topColor: '#ec4899', bottomColor: '#f97316', subtitle: 'Leonida Mission: Under Preparation', desc: 'Waiting for the return to the neon-drenched streets of Vice City. Tracking trailers, spec mechanics, map layouts, and counting down to the heist.', bgImage: '/gta_bg.png' },
-    { id: 'space', name: 'Space & Sci-Fi', icon: Globe, color: '#8b5cf6', topColor: '#8b5cf6', bottomColor: '#db2777', subtitle: 'Cosmic Index • Kardashev Type II Studies', desc: 'Deeply fascinated by interstellar travel limits, Advanced Warp Propulsion drives, black hole event horizon mechanics, and future space exploration.', bgImage: '/informal/space.jpg' },
-    { id: 'antigravity', name: 'Anti-Gravity Lab', icon: Atom, color: '#22d3ee', topColor: '#22d3ee', bottomColor: '#1e1b4b', subtitle: 'Quantum Matrix Grid System Engaged', desc: 'A laboratory setup to simulate local space curvature distortion fields, graviton nets, and particle acceleration.', bgImage: '/informal/antigravity.jpg' },
-    { id: 'aviation', name: 'Aviation', icon: Plane, color: '#fbbf24', topColor: '#fbbf24', bottomColor: '#1e3a8a', subtitle: 'Aerospace Engineering • Supersonic Flight Deck', desc: 'Studying attitudinal horizon cockpit instruments, aerodynamic airframes, and technical specifications of historic surveillance and fighter aircraft.', bgImage: '/informal/aviation.jpg' },
-  ];
 
   // Keyboard navigation listener (Left/Right Arrows)
   useEffect(() => {
@@ -222,39 +162,7 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activePlanet]);
-
-  // Konami Code listener
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const history = [...keyHistory, e.key];
-      if (history.length > 10) history.shift();
-      setKeyHistory(history);
-
-      const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-      const checkCode = () => {
-        if (history.length !== 10) return false;
-        return konami.every((val, i) => val.toLowerCase() === history[i].toLowerCase());
-      };
-
-      if (checkCode()) {
-        setVaultUnlocked(true);
-        setKeyHistory([]);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [keyHistory]);
-
-  const handleStarClick = (id: number) => {
-    setActiveStarId(id);
-    const fact = STAR_FACTS[Math.floor(Math.random() * STAR_FACTS.length)];
-    setFactToast({ visible: true, text: fact });
-    setTimeout(() => {
-      setFactToast(prev => prev.text === fact ? { visible: false, text: '' } : prev);
-      setActiveStarId(prev => prev === id ? null : prev);
-    }, 7000);
-  };
-
+  
   const activeData = planets.find(p => p.id === activePlanet) || planets[0];
 
   return (
@@ -292,30 +200,6 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
         </AnimatePresence>
         <div className="ps5-bg-mask" />
       </div>
-
-      {/* STAR FACTS CLICKS */}
-      {activeStars.map(star => {
-        const isActive = activeStarId === star.id;
-        return (
-          <button
-            key={star.id}
-            onClick={() => handleStarClick(star.id)}
-            className="absolute group clickable p-2 transition-all duration-300 z-10 outline-none"
-            style={{ top: star.top, left: star.left }}
-          >
-            <motion.div
-              animate={isActive ? { scale: [1, 2.5, 1.5], rotate: 180 } : { scale: [1, 1.3, 1] }}
-              transition={isActive ? { duration: 0.5 } : { duration: 3 + Math.random() * 2, repeat: Infinity }}
-              className={`w-2.5 h-2.5 rounded-full flex items-center justify-center ${isActive ? 'bg-cyan-400' : 'bg-white opacity-20 group-hover:opacity-100'}`}
-              style={{
-                boxShadow: isActive ? '0 0 10px #22d3ee' : '0 0 4px rgba(255,255,255,0.4)'
-              }}
-            >
-              {isActive && <Sparkles size={5} className="text-white" />}
-            </motion.div>
-          </button>
-        );
-      })}
 
       {/* Supersonic Jet flyby animation */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
@@ -376,7 +260,7 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
         {/* Profile info / system stable */}
         <div className="text-xs font-mono text-text-muted flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          SYSTEM STABLE • TRY KONAMI CODE
+          SYSTEM ONLINE
         </div>
       </header>
 
@@ -409,19 +293,6 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
             <p className="text-sm text-text-secondary leading-relaxed font-sans max-w-lg">
               {activeData.desc}
             </p>
-
-            {/* Pill shaped Play Button */}
-            <div className="mt-2">
-              <button 
-                className="btn ps5-play-btn flex items-center gap-2.5 px-8 py-3.5 clickable"
-                style={{
-                  '--btn-glow-color': activeData.color,
-                } as React.CSSProperties}
-              >
-                <Play size={15} fill="currentColor" />
-                PLAY GAME
-              </button>
-            </div>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -459,107 +330,7 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
       {/* Keyboard hints */}
       <div className="ps5-hints">
         <span>[←] [→] Browse Interests</span>
-        <span>[B] [A] Secret Code</span>
       </div>
-
-      {/* EASTER EGG: DEEP MIND ARCHIVE */}
-      <AnimatePresence>
-        {vaultUnlocked && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.4 }}
-            className="absolute inset-0 flex items-center justify-center p-6 z-[100] bg-black/90 backdrop-blur-md"
-          >
-            <div className="w-full max-w-2xl secret-vault-bg p-8 rounded-2xl border border-purple-500/30 flex flex-col relative">
-              <button 
-                onClick={() => setVaultUnlocked(false)}
-                className="absolute top-4 right-4 text-purple-400 hover:text-white transition-colors p-2 clickable"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="flex items-center gap-3 border-b border-purple-500/30 pb-4 mb-6">
-                <Terminal className="text-purple-400 animate-pulse" size={24} />
-                <div>
-                  <h2 className="text-2xl font-bold font-heading text-white tracking-wide">
-                    DEEP MIND ARCHIVE
-                  </h2>
-                  <p className="text-[10px] font-mono text-purple-400/80 uppercase">
-                    SYSTEM INFILTRATION LEVEL 9: ACCESS GRANTED
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-5 my-2">
-                {SECRET_PROJECTS.map(proj => (
-                  <div key={proj.id} className="p-5 rounded-xl border border-white-05 bg-white-02 relative overflow-hidden group">
-                    <div 
-                      className="absolute left-0 top-0 bottom-0 w-1" 
-                      style={{ backgroundColor: proj.color }}
-                    />
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-bold text-lg text-white">
-                        {proj.title}
-                      </h3>
-                      <span className="px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-white-05 border border-white-08 text-text-secondary">
-                        {proj.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-text-secondary leading-relaxed">
-                      {proj.desc}
-                    </p>
-                    <div className="flex justify-between items-center mt-3 text-[10px] font-mono text-text-muted">
-                      <span>Clearance: {proj.clearance}</span>
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: proj.color }}>
-                        // SYNC COMPLETE
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => setVaultUnlocked(false)}
-                className="btn btn-secondary clickable w-full py-3 mt-6 text-sm font-bold font-heading rounded-xl border border-purple-500/30 bg-purple-950/20 hover:bg-purple-900/30 text-purple-300"
-              >
-                Secure and Close Archive
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* STAR FACT TOAST NOTIFICATION */}
-      <AnimatePresence>
-        {factToast.visible && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="ps5-fact-alert pointer-events-auto"
-          >
-            <div className="text-cyan-600 mt-0.5">
-              <Sparkles size={18} className="animate-pulse" />
-            </div>
-            <div>
-              <h4 className="text-xs font-heading font-black uppercase tracking-wider text-cyan-600 mb-1">
-                Cosmic Fact Found
-              </h4>
-              <p className="text-[11px] leading-relaxed text-zinc-800">
-                {factToast.text}
-              </p>
-            </div>
-            <button
-              onClick={() => setFactToast({ visible: false, text: '' })}
-              className="text-zinc-400 hover:text-zinc-800 transition-colors self-start clickable"
-            >
-              <X size={14} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

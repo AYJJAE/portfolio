@@ -401,7 +401,9 @@ function App() {
                     {/* Direct Mail info */}
                     <div className="flex flex-col gap-6">
                       <a
-                        href={`mailto:${portfolioData.personal.email}`}
+                        href={`https://mail.google.com/mail/?view=cm&fs=1&to=${portfolioData.personal.email}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex items-center gap-4 group clickable self-start"
                       >
                         <div className="w-12 h-12 rounded-xl bg-white-03 border border-white-06 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-10 group-hover:border-cyan-50 transition-all duration-300">

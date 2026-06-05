@@ -180,7 +180,7 @@
   width: 16px;
   height: 2px;
   border-radius: 9999px;
-  background: var(--pill-bg, #000);
+  background: var(--color-primary, #06b6d4);
   transform-origin: center;
   transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
 }

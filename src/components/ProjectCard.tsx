@@ -83,7 +83,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
               {project.category}
             </span>
             {project.isPeak && (
-              <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 flash-gold font-heading">
+              <span className="star-badge flash-gold" aria-label="Featured Project">
                 ★
               </span>
             )}

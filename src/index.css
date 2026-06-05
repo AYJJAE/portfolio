@@ -737,6 +737,20 @@ input:focus, textarea:focus {
   font-size: 0.625rem !important; /* 10px */
 }
 
+.star-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  border-radius: 9999px !important;
+  background-color: rgba(251, 191, 36, 0.1) !important;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+  color: #fbbf24 !important;
+  font-size: 0.625rem !important;
+  line-height: 1 !important;
+}
+
 
 
 

@@ -40,6 +40,26 @@ export interface Competition {
   prize?: string;
 }
 
+export interface Affiliate {
+  name: string;
+  role: string;
+  category: 'builders' | 'mentors' | 'peers' | 'network';
+  linkedinUrl: string;
+  avatarUrl?: string; // Optional custom avatar
+  subText?: string;   // Extra context, e.g., "Dhvani Partner"
+  isOwner?: boolean;
+  isGold?: boolean;
+}
+
+export interface Certification {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  url: string;
+  tags: string[];
+}
+
 export interface PortfolioData {
   personal: {
     name: string;
@@ -55,9 +75,11 @@ export interface PortfolioData {
     stats: { label: string; value: string }[];
   };
   skills: SkillCategory[];
+  certifications: Certification[];
   projects: Project[];
   experience: Experience[];
   competitions: Competition[];
+  affiliates: Affiliate[];
   socials: {
     github?: string;
     linkedin?: string;
@@ -79,7 +101,7 @@ export const portfolioData: PortfolioData = {
       "Beyond academics, I’m constantly experimenting with new technologies, participating in hackathons, working on research initiatives, and building products that blend innovation with practicality. From AI-powered platforms and cybersecurity tools to sustainable technology solutions and consumer electronics, I believe technology is most powerful when it improves everyday life. My goal is to continue learning, building, and contributing to the future of engineering through creativity, curiosity, and hands-on innovation."
     ],
     email: "aarya.joshi0305@gmail.com",
-    resumeUrl: "#", // Add resume URL or link here
+    resumeUrl: "https://drive.google.com/file/d/1oKaVjbeq_sEzdLirY4k-v2juTHPsJw_A/view?usp=sharing",
     avatarUrl: "/pfp.jpeg",
     stats: [
       { label: "Years Experience", value: "4+" },
@@ -353,10 +375,82 @@ export const portfolioData: PortfolioData = {
       year: "2023"
     }
   ],
+  affiliates: [
+    {
+      name: "Aarya Joshi",
+      role: "Founder & Lead Builder",
+      category: "builders",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      avatarUrl: "/pfp.jpeg",
+      subText: "Portfolio Owner",
+      isOwner: true,
+      isGold: true
+    },
+    {
+      name: "Siddhesh Patil",
+      role: "Hardware & Embedded Systems Developer",
+      category: "builders",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "DHVANI Co-Developer"
+    },
+    {
+      name: "Sneha Iyer",
+      role: "Full Stack Web Developer",
+      category: "builders",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "Hackathon Teammate"
+    },
+    {
+      name: "Dr. Rajesh Bansal",
+      role: "Professor & VLSI Mentor",
+      category: "mentors",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "Academic Advisor"
+    },
+    {
+      name: "Ishaan Mehta",
+      role: "ISTE Student Chapter Co-Lead",
+      category: "peers",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "ISTE Committee"
+    },
+    {
+      name: "Riya Sharma",
+      role: "VLSI Research Intern",
+      category: "peers",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "VCET Classmate"
+    },
+    {
+      name: "Amit Deshmukh",
+      role: "Senior Firmware Engineer",
+      category: "network",
+      linkedinUrl: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
+      subText: "Industry Connection"
+    }
+  ],
   socials: {
     github: "https://github.com/AYJJAE",
     linkedin: "https://www.linkedin.com/in/aarya-joshi-877b93245/",
     email: "aarya.joshi0305@gmail.com",
     web3formsKey: "ab294443-97a7-4717-8669-c9cfcf9d64f2"
-  }
+  },
+  certifications: [
+    {
+      id: "genai-leader",
+      title: "Generative AI Leader Professional Certificate",
+      issuer: "Google Cloud",
+      date: "Aug 2025",
+      url: "https://coursera.org/share/2608c6f025109f25d384ed41b8c66dd7",
+      tags: ["Google Cloud", "Generative AI", "Leadership", "Machine Learning"]
+    },
+    {
+      id: "prompting-essentials",
+      title: "Google Prompting Essentials Specialization",
+      issuer: "Google",
+      date: "Aug 2025",
+      url: "https://coursera.org/share/3e7bc6980d2b0e8eb3b54d30151ccfdd",
+      tags: ["Google", "Prompt Engineering", "Generative AI", "AI Productivity"]
+    }
+  ]
 };

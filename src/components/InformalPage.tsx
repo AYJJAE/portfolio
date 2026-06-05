@@ -208,7 +208,7 @@ export const InformalPage: React.FC<InformalPageProps> = ({ onBack }) => {
                       position: 'absolute',
                       bottom: '-12px',
                       left: '50%',
-                      x: '-50%',
+                      transform: 'translateX(-50%)',
                       width: '6px',
                       height: '6px',
                       borderRadius: '50%',

@@ -114,12 +114,16 @@
 
 /* Horizontally scrollable game row */
 .ps5-game-row {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1.125rem;
   padding: 10px;
   max-width: 70vw;
-  overflow-x: auto;
+  z-index: 5;
 }
 
 .ps5-game-row::-webkit-scrollbar {
@@ -131,6 +135,8 @@
   position: relative;
   width: 58px;
   height: 58px;
+  padding: 0 !important;
+  margin: 0 !important;
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.04);
   border: 1.5px solid rgba(255, 255, 255, 0.12);
@@ -365,8 +371,11 @@
   }
   
   .ps5-game-row {
+    position: relative !important;
+    left: auto !important;
+    transform: none !important;
     max-width: 100% !important;
-    justify-content: flex-start !important;
+    justify-content: center !important;
     padding: 4px 0 !important;
     gap: 0.85rem !important;
   }

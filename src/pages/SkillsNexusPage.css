@@ -1,0 +1,1169 @@
+.nexus-root {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #02050e;
+  color: #f0f9ff;
+  font-family: var(--font-sans, 'Inter', system-ui, -apple-system, sans-serif);
+}
+
+.nexus-canvas-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.nexus-canvas-host.is-dimmed {
+  opacity: 0.24;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Imperative 120Hz hover anchor pill */
+.nexus-hover-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  transform: translate3d(-999px, -999px, 0);
+  margin-left: -50%;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(3, 14, 30, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 229, 255, 0.2);
+  color: #e0f7ff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+/* Top HUD Bar */
+.nexus-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.35rem;
+  background: linear-gradient(180deg, rgba(2, 6, 18, 0.9) 0%, rgba(2, 6, 18, 0) 100%);
+  pointer-events: none;
+}
+
+.nexus-topbar > * {
+  pointer-events: auto;
+}
+
+.nexus-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(5, 16, 36, 0.72);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.nexus-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff;
+}
+
+.nexus-brand-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #00e5ff;
+}
+
+.nexus-brand-title {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e2e8f0;
+}
+
+.nexus-nav-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.26rem;
+  border-radius: 999px;
+  background: rgba(4, 14, 32, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  backdrop-filter: blur(14px);
+}
+
+.nexus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nexus-pill:hover {
+  color: #e0f7ff;
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.nexus-pill.is-active {
+  color: #020617;
+  background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+
+.nexus-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.nexus-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.44rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+.nexus-action-btn.is-scanner {
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.46);
+  color: #7dd3fc;
+}
+
+.nexus-action-btn.is-scanner:hover:not(:disabled),
+.nexus-action-btn.is-scanner.is-scanning {
+  background: rgba(0, 229, 255, 0.26);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.4);
+}
+
+.nexus-action-btn.is-return {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+}
+
+.nexus-action-btn.is-return:hover:not(:disabled) {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+/* Category Cluster Filter Strip */
+.nexus-cluster-strip {
+  position: fixed;
+  top: 4.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  max-width: calc(100vw - 2rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.25rem;
+}
+
+.nexus-cluster-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.nexus-cluster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(4, 14, 30, 0.68);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.nexus-cluster-chip:hover {
+  border-color: rgba(0, 229, 255, 0.52);
+  color: #ffffff;
+}
+
+.nexus-cluster-chip.is-active {
+  background: rgba(0, 229, 255, 0.18);
+  border-color: #00e5ff;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.24);
+}
+
+.nexus-cluster-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Bottom Legend & Orbit Hint */
+.nexus-bottom-hint {
+  position: fixed;
+  bottom: 1.35rem;
+  right: 1.35rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  pointer-events: none;
+  max-width: 420px;
+}
+
+.nexus-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(4, 13, 28, 0.76);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  backdrop-filter: blur(12px);
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.nexus-legend-pill strong {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.nexus-legend-pill.is-inline {
+  margin-top: 0.75rem;
+}
+
+.nexus-gold-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+  flex-shrink: 0;
+  animation: nexusGoldPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes nexusGoldPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.nexus-drag-hint {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: rgba(148, 163, 184, 0.78);
+  text-align: right;
+}
+
+/* Verified Knowledge Floating Banner */
+.nexus-chamber-banner {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  width: min(760px, calc(100vw - 2rem));
+  padding: 0.95rem 1.25rem;
+  border-radius: 18px;
+  background: rgba(3, 12, 28, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  backdrop-filter: blur(16px);
+  text-align: center;
+}
+
+.nexus-chamber-kicker {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #00e5ff;
+  text-transform: uppercase;
+}
+
+.nexus-chamber-heading {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.nexus-chamber-sub {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
+.nexus-cert-quickrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.nexus-cert-quickbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  color: #e0f7ff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nexus-cert-quickbtn:hover {
+  background: rgba(0, 229, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Holographic Skill Scanner HUD */
+.nexus-scanner-hud {
+  position: fixed;
+  bottom: 1.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  width: min(560px, calc(100vw - 2rem));
+  padding: 0.95rem 1.2rem;
+  border-radius: 16px;
+  background: rgba(3, 14, 32, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.58);
+  box-shadow: 0 0 36px rgba(0, 229, 255, 0.24);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+.nexus-scanner-line {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+  animation: nexusScanSlide 1.1s linear infinite;
+}
+
+@keyframes nexusScanSlide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+.nexus-scanner-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #00e5ff;
+}
+
+.nexus-scanner-title {
+  margin: 0.3rem 0 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nexus-scanner-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.nexus-scanner-tag {
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  font-size: 0.68rem;
+  color: #e0f7ff;
+}
+
+.nexus-scanner-tag.is-gold {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+.nexus-scanner-meta {
+  margin-top: 0.55rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  color: #7dd3fc;
+}
+
+/* Interactive Skill Node Detail Panel (Right Drawer on Desktop, Bottom Dock on Portrait Phone) */
+.nexus-detail-panel {
+  position: fixed;
+  top: 5.2rem;
+  right: 1.35rem;
+  z-index: 28;
+  width: min(370px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6.8rem);
+  overflow-y: auto;
+  padding: 1.15rem 1.2rem;
+  border-radius: 18px;
+  background: rgba(3, 13, 30, 0.86);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 229, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.nexus-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nexus-detail-kicker-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.nexus-symbol-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.16);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #00e5ff;
+  flex-shrink: 0;
+}
+
+.nexus-symbol-chip.is-sm {
+  font-size: 0.62rem;
+  padding: 0.16rem 0.42rem;
+}
+
+.nexus-detail-cat {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nexus-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.nexus-close-btn:hover {
+  border-color: #00e5ff;
+  color: #ffffff;
+}
+
+.nexus-detail-title {
+  margin: 0.6rem 0 0.45rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.nexus-learning-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  color: #fde68a;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.nexus-detail-section {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.nexus-section-label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 0.5rem;
+}
+
+.nexus-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.nexus-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 8px;
+  background: rgba(14, 30, 56, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nexus-link-chip:hover {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.16);
+  color: #ffffff;
+}
+
+.nexus-link-chip.is-gold {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.nexus-stack-list,
+.nexus-proj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.nexus-cert-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nexus-cert-mini:hover {
+  background: rgba(0, 229, 255, 0.18);
+  border-color: #00e5ff;
+}
+
+.nexus-cert-mini-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.nexus-cert-mini-text strong {
+  font-size: 0.75rem;
+  color: #ffffff;
+}
+
+.nexus-cert-mini-text span {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  color: #94a3b8;
+}
+
+.nexus-cyan-icon {
+  color: #00e5ff;
+  flex-shrink: 0;
+}
+
+.nexus-proj-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.68rem;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.66);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.nexus-proj-row:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.12);
+  color: #ffffff;
+}
+
+.nexus-proj-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.nexus-proj-row strong {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+}
+
+.nexus-proj-row span {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Accessible Skills Index Mode */
+.nexus-index-scroll {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  padding: 5.2rem 1.5rem 6rem;
+  background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.09), rgba(2, 5, 14, 0.94) 55%);
+}
+
+.nexus-index-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.nexus-index-hero {
+  text-align: center;
+  margin-bottom: 2.1rem;
+}
+
+.nexus-index-hero h1 {
+  margin: 0.4rem 0 0.55rem;
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.nexus-index-hero p {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+.nexus-index-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.nexus-index-card {
+  padding: 1.2rem;
+  border-radius: 16px;
+  background: rgba(6, 17, 36, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  backdrop-filter: blur(12px);
+}
+
+.nexus-index-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.nexus-index-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #00e5ff;
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.nexus-index-card-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.nexus-index-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.nexus-index-skill-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.56rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nexus-index-skill-row:hover {
+  border-color: rgba(0, 229, 255, 0.55);
+  background: rgba(0, 229, 255, 0.1);
+}
+
+.nexus-index-skill-row.is-gold {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.nexus-index-skill-name {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.nexus-index-skill-row.is-gold .nexus-index-skill-name {
+  color: #fde68a;
+}
+
+.nexus-index-gold-tag {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  white-space: nowrap;
+}
+
+.nexus-index-certs {
+  margin-top: 2rem;
+}
+
+.nexus-index-certs-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.nexus-index-certs-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nexus-index-cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.nexus-index-cert-card {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: rgba(5, 16, 36, 0.86);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.nexus-cert-issuer {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #00e5ff;
+}
+
+.nexus-index-cert-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nexus-cert-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.nexus-cert-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: 0.2rem;
+}
+
+.nexus-cert-tag {
+  padding: 0.22rem 0.56rem;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  color: #cbd5e1;
+}
+
+.nexus-cert-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.nexus-cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nexus-cert-btn.is-lg {
+  padding: 0.62rem 1.05rem;
+  font-size: 0.8rem;
+}
+
+.nexus-cert-btn.is-primary {
+  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
+  border: none;
+  color: #020617;
+  font-weight: 700;
+}
+
+.nexus-cert-btn.is-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.nexus-cert-btn.is-secondary {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #e0f7ff;
+}
+
+.nexus-cert-btn.is-secondary:hover {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.14);
+}
+
+/* Full-Resolution Certificate Inspector Modal */
+.nexus-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(2, 6, 18, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.nexus-cert-modal {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  padding: 1.3rem 1.4rem;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(6, 20, 42, 0.96), rgba(3, 10, 24, 0.98));
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 42px rgba(0, 229, 255, 0.18);
+}
+
+.nexus-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.nexus-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #00e5ff;
+}
+
+.nexus-cert-plaque {
+  position: relative;
+  padding: 1.35rem 1.3rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(4, 24, 48, 0.92), rgba(2, 12, 28, 0.96));
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nexus-cert-plaque-glow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.nexus-cert-modal-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.5vw, 1.48rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.nexus-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive Tablet & Portrait Smartphone Optimization (Compact & Non-Covering)
+ * --------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .nexus-topbar {
+    flex-wrap: wrap;
+    padding: 0.56rem 0.72rem;
+    gap: 0.45rem;
+  }
+
+  .nexus-brand {
+    padding: 0.32rem 0.6rem;
+  }
+
+  .nexus-brand-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .nexus-nav-pills {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.2rem;
+  }
+
+  .nexus-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 0.34rem 0.45rem;
+    font-size: 0.62rem;
+  }
+
+  .nexus-action-btn {
+    padding: 0.34rem 0.62rem;
+    font-size: 0.6rem;
+  }
+
+  .nexus-cluster-strip {
+    top: 5.55rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  .nexus-cluster-chip {
+    padding: 0.26rem 0.58rem;
+    font-size: 0.62rem;
+  }
+
+  /* Dock selected skill drawer compactly at bottom so 3D core + nodes remain unobstructed above */
+  .nexus-detail-panel {
+    top: auto;
+    right: 0.65rem;
+    left: 0.65rem;
+    bottom: 4.1rem;
+    width: auto;
+    max-height: 43dvh;
+    padding: 0.82rem 0.92rem;
+    border-radius: 15px;
+  }
+
+  .nexus-detail-title {
+    font-size: 0.94rem;
+    margin: 0.4rem 0 0.3rem;
+  }
+
+  .nexus-detail-section {
+    margin-top: 0.6rem;
+    padding-top: 0.55rem;
+  }
+
+  .nexus-link-chip {
+    font-size: 0.65rem;
+    padding: 0.26rem 0.5rem;
+  }
+
+  .nexus-chamber-banner {
+    bottom: 4.1rem;
+    width: calc(100vw - 1.3rem);
+    padding: 0.72rem 0.85rem;
+  }
+
+  .nexus-chamber-heading {
+    font-size: 0.96rem;
+  }
+
+  .nexus-chamber-sub {
+    font-size: 0.7rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .nexus-cert-quickbtn {
+    font-size: 0.66rem;
+    padding: 0.38rem 0.62rem;
+  }
+
+  .nexus-scanner-hud {
+    bottom: 4.1rem;
+    width: calc(100vw - 1.3rem);
+    padding: 0.75rem 0.88rem;
+  }
+
+  .nexus-bottom-hint {
+    bottom: 4.1rem;
+    right: 0.65rem;
+    left: 0.65rem;
+    align-items: center;
+    max-width: none;
+  }
+
+  .nexus-legend-pill {
+    font-size: 0.65rem;
+    padding: 0.34rem 0.66rem;
+  }
+
+  .nexus-drag-hint {
+    display: none;
+  }
+
+  .nexus-index-scroll {
+    padding: 6.4rem 0.85rem 5.5rem;
+  }
+
+  .nexus-index-grid,
+  .nexus-index-cert-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .nexus-action-btn span {
+    display: none;
+  }
+
+  .nexus-action-btn {
+    padding: 0.38rem 0.52rem;
+  }
+
+  .nexus-pill span {
+    font-size: 0.58rem;
+  }
+}

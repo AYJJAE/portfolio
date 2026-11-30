@@ -1,0 +1,709 @@
+/* ==========================================================================
+   PHASE 03 — PREVIOUS ACHIEVEMENTS: THE LEGACY VAULT
+   Black Titanium, Brushed Silver, & Champagne Gold Exhibition System (`.vault-*`)
+   ========================================================================== */
+
+.vault-root {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #07080c;
+  color: #f1f5f9;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vault-canvas-host {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1;
+  touch-action: none;
+}
+
+.vault-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 60% at 50% 48%, transparent 35%, rgba(5, 6, 10, 0.72) 100%),
+    linear-gradient(180deg, rgba(7, 8, 12, 0.65) 0%, transparent 20%, transparent 80%, rgba(7, 8, 12, 0.72) 100%);
+}
+
+/* ==========================================================================
+   TOP ARCHITECTURAL MUSEUM BAR & WING SWITCHER
+   ========================================================================== */
+.vault-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  padding-right: calc(clamp(1rem, 3.6vw, 3rem) + env(safe-area-inset-right, 0px));
+  padding-bottom: 0.75rem;
+  padding-left: calc(clamp(1rem, 3.6vw, 3rem) + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.vault-topbar-left,
+.vault-topbar-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.vault-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 38px;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: rgba(14, 16, 22, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e5c158;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.vault-pill-btn:hover {
+  color: #ffffff;
+  border-color: rgba(229, 193, 88, 0.85);
+  background: rgba(212, 175, 55, 0.18);
+  transform: translateY(-1px);
+}
+
+.vault-wing-switcher {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+}
+
+.vault-wing-tab {
+  min-height: 34px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.68);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.vault-wing-tab:hover {
+  color: #ffffff;
+}
+
+.vault-wing-tab.is-active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.26), rgba(226, 232, 240, 0.12));
+  color: #fef3c7;
+  box-shadow: inset 0 0 0 1px rgba(229, 193, 88, 0.45);
+}
+
+/* ==========================================================================
+   MAIN EXHIBITION STAGE
+   ========================================================================== */
+.vault-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(4.8rem + env(safe-area-inset-top, 0px));
+  padding-right: calc(clamp(1.2rem, 5.5vw, 5rem) + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(clamp(1.2rem, 5.5vw, 5rem) + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+/* Grand Arrival Atrium Monumental Typography */
+.vault-atrium-wrap {
+  pointer-events: auto;
+  text-align: center;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vault-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #e5c158;
+  margin-bottom: 1rem;
+}
+
+.vault-kicker-line {
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e5c158, #cbd5e1);
+}
+
+.vault-monument-title {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  font-size: clamp(2.5rem, 6.4vw, 5.6rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+  background: linear-gradient(125deg, #ffffff 8%, #cbd5e1 44%, #f5d57a 78%, #d4af37 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 14px 40px rgba(0, 0, 0, 0.8));
+}
+
+.vault-atrium-sub {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.24rem);
+  color: rgba(203, 213, 225, 0.84);
+  max-width: 54ch;
+  line-height: 1.6;
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.vault-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.vault-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 88, 0.62);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(226, 232, 240, 0.08));
+  color: #fffbeb;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 0 32px rgba(212, 175, 55, 0.16);
+  transition: transform 0.28s ease, border-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.vault-btn-gold:hover {
+  transform: translateY(-2px);
+  border-color: #fde68a;
+  box-shadow: 0 0 42px rgba(212, 175, 55, 0.32);
+}
+
+.vault-btn-silver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.78rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  background: rgba(15, 18, 26, 0.65);
+  color: rgba(226, 232, 240, 0.9);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.vault-btn-silver:hover {
+  color: #ffffff;
+  border-color: rgba(226, 232, 240, 0.55);
+  background: rgba(226, 232, 240, 0.1);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   EXHIBIT INSTALLATION PLAQUE (POSITIONED OPPOSITE THE 3D HOLOGRAPHIC ARTIFACT)
+   ========================================================================== */
+.vault-exhibit-shell {
+  width: 100%;
+  max-width: 1220px;
+  display: flex;
+  align-items: center;
+}
+
+.vault-exhibit-shell.align-left {
+  justify-content: flex-start;
+}
+
+.vault-exhibit-shell.align-right {
+  justify-content: flex-end;
+}
+
+.vault-plaque {
+  pointer-events: auto;
+  width: min(540px, 100%);
+  padding: clamp(1.35rem, 2.5vw, 2.1rem);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(16, 19, 27, 0.86), rgba(9, 11, 16, 0.74));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+  max-height: 68dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vault-plaque.is-gold {
+  border-color: rgba(229, 193, 88, 0.42);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 38px rgba(212, 175, 55, 0.12);
+}
+
+.vault-plaque-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.vault-plaque-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e5c158;
+}
+
+.vault-flagship-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 88, 0.5);
+  background: rgba(212, 175, 55, 0.16);
+  color: #fde68a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vault-plaque-title {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  font-size: clamp(1.55rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: #ffffff;
+  margin: 0 0 0.75rem;
+}
+
+.vault-plaque-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+  margin: 0 0 1rem;
+  text-align: left;
+}
+
+.vault-plaque-desc {
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: rgba(203, 213, 225, 0.86);
+  margin: 0 0 1.25rem;
+  text-align: left;
+}
+
+.vault-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+
+.vault-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+
+.vault-plaque-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   ACCESSIBLE EXHIBIT INDEX DRAWER
+   ========================================================================== */
+.vault-index-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(4, 5, 9, 0.68);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vault-index-drawer {
+  width: min(400px, 92vw);
+  height: 100%;
+  background: linear-gradient(180deg, #10131b 0%, #090b10 100%);
+  border-left: 1px solid rgba(229, 193, 88, 0.24);
+  padding: calc(1.4rem + env(safe-area-inset-top, 0px)) 1.35rem calc(1.8rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+}
+
+.vault-index-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e5c158;
+  margin-top: 0.65rem;
+}
+
+.vault-index-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.vault-index-item:hover,
+.vault-index-item.is-active {
+  border-color: rgba(229, 193, 88, 0.55);
+  background: rgba(212, 175, 55, 0.14);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   FULL-SCREEN EXHIBIT & CREDENTIAL INSPECTOR MODAL
+   ========================================================================== */
+.vault-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(5, 6, 10, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.vault-modal-card {
+  position: relative;
+  width: min(780px, 100%);
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 3.2vw, 2.75rem);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(20, 23, 33, 0.96), rgba(9, 11, 16, 0.98));
+  border: 1px solid rgba(229, 193, 88, 0.36);
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.85), 0 0 60px rgba(212, 175, 55, 0.14);
+}
+
+.vault-modal-close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  background: rgba(15, 18, 26, 0.8);
+  color: #e5c158;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Illuminated Architectural Certificate Frame inside Credential Inspector */
+.vault-cert-specimen {
+  padding: 1.75rem;
+  border-radius: 18px;
+  border: 1px solid rgba(229, 193, 88, 0.45);
+  background:
+    radial-gradient(circle at 80% 18%, rgba(212, 175, 55, 0.16), transparent 52%),
+    linear-gradient(145deg, #131620 0%, #090b10 100%);
+  margin-bottom: 1.5rem;
+}
+
+/* Bottom Step Controls & Skip Intro Pill */
+.vault-bottom-nav {
+  position: fixed;
+  bottom: calc(1.35rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 193, 88, 0.22);
+}
+
+.vault-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e5c158;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.vault-step-btn:hover:not(:disabled) {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: rgba(229, 193, 88, 0.65);
+}
+
+.vault-step-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.vault-step-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  padding: 0 0.4rem;
+  white-space: nowrap;
+}
+
+/* Return Portal Under-Portal Label */
+.vault-return-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 16;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #ffffff;
+  will-change: transform, opacity;
+  touch-action: manipulation;
+}
+
+/* Reduced-Motion / No-WebGL Accessible Fallback */
+.vault-fallback-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 68% 45% at 72% 12%, rgba(212, 175, 55, 0.12), transparent 60%),
+    #07080c;
+  color: #f1f5f9;
+  padding: calc(5.5rem + env(safe-area-inset-top, 0px)) 1.5rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.vault-fallback-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.vault-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.4rem;
+}
+
+/* Responsive: iPad, Split-Screen, & Smartphones */
+@media (max-width: 900px) {
+  .vault-topbar {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-right: 0.9rem;
+    padding-left: 0.9rem;
+  }
+
+  .vault-pill-btn {
+    min-height: 34px;
+    padding: 0.32rem 0.72rem;
+    font-size: 0.56rem;
+  }
+
+  .vault-wing-switcher {
+    display: none;
+  }
+
+  /* Keep upper 3D holographic pedestal & sculpture visible; dock compact plaque in bottom half */
+  .vault-stage {
+    align-items: flex-end;
+    padding-top: calc(3.8rem + env(safe-area-inset-top, 0px));
+    padding-right: 0.9rem;
+    padding-left: 0.9rem;
+    padding-bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .vault-atrium-wrap {
+    margin: auto 0;
+  }
+
+  .vault-monument-title {
+    font-size: clamp(1.9rem, 8.2vw, 2.75rem);
+  }
+
+  .vault-atrium-sub {
+    font-size: 0.84rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .vault-exhibit-shell.align-left,
+  .vault-exhibit-shell.align-right {
+    justify-content: center;
+  }
+
+  .vault-plaque {
+    max-height: 43dvh;
+    padding: 0.95rem 1.05rem;
+    border-radius: 18px;
+  }
+
+  .vault-plaque-meta {
+    margin-bottom: 0.45rem;
+  }
+
+  .vault-plaque-code {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+  }
+
+  .vault-plaque-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .vault-plaque-desc {
+    font-size: 0.76rem;
+    line-height: 1.52;
+    margin-bottom: 0.75rem;
+  }
+
+  .vault-tags {
+    gap: 0.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .vault-tag {
+    font-size: 0.55rem;
+    padding: 0.18rem 0.48rem;
+  }
+
+  .vault-plaque-actions {
+    gap: 0.45rem;
+    padding-top: 0.65rem;
+  }
+
+  .vault-btn-gold,
+  .vault-btn-silver {
+    min-height: 36px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+
+  .vault-bottom-nav {
+    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    left: auto;
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    transform: none;
+    padding: 0.28rem 0.45rem;
+    gap: 0.35rem;
+  }
+
+  .vault-step-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .vault-step-label {
+    display: none;
+  }
+}

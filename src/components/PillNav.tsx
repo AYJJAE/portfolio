@@ -21,6 +21,7 @@ export interface PillNavProps {
   pillTextColor?: string;
   onMobileMenuClick?: () => void;
   onItemClick?: (item: PillNavItem, e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onLogoClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   initialLoadAnimation?: boolean;
 }
 
@@ -37,6 +38,7 @@ export const PillNav: React.FC<PillNavProps> = ({
   pillTextColor,
   onMobileMenuClick,
   onItemClick,
+  onLogoClick,
   initialLoadAnimation = true
 }) => {
   const resolvedPillTextColor = pillTextColor ?? baseColor;
@@ -267,8 +269,12 @@ export const PillNav: React.FC<PillNavProps> = ({
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsMobileMenuOpen(false);
+    if (onLogoClick) {
+      onLogoClick(e);
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const cssVars = {

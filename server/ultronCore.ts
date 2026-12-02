@@ -2,9 +2,9 @@ import {
   buildUltronSystemPrompt,
   isApprovedNavTarget,
   type UltronNavTarget,
-} from '../src/config/ultronKnowledge';
-import { portfolioData } from '../src/config/portfolio';
-import type { AppRouteView } from '../src/config/portals';
+} from '../src/config/ultronKnowledge.js';
+import { portfolioData } from '../src/config/portfolio.js';
+import type { AppRouteView } from '../src/config/portals.js';
 
 export interface UltronChatMessage {
   role: 'user' | 'assistant';

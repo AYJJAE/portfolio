@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "rootDir": "..",
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true
+  },
+  "include": [
+    "./**/*.ts",
+    "../server/**/*.ts",
+    "../src/config/ultronKnowledge.ts",
+    "../src/config/portfolio.ts",
+    "../src/config/portals.ts"
+  ]
+}

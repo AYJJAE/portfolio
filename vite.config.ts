@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { processUltronRequest } from './server/ultronCore';
+import { processUltronRequest } from './server/ultronCore.js';
 
 /**
  * Mounts the exact same secure server-side `/api/ultron` endpoint during local `vite` dev
@@ -53,7 +53,7 @@ function ultronDevApiPlugin(): Plugin {
             return;
           }
 
-          let parsed: unknown = null;
+          let parsed: unknown;
           try {
             parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
           } catch {

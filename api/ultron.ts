@@ -1,4 +1,4 @@
-import { processUltronRequest } from '../server/ultronCore';
+import { processUltronRequest } from '../server/ultronCore.js';
 
 interface MinimalRequest {
   method?: string;

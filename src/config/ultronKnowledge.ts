@@ -1,5 +1,5 @@
-import { portfolioData } from './portfolio';
-import type { AppRouteView } from './portals';
+import { portfolioData } from './portfolio.js';
+import type { AppRouteView } from './portals.js';
 
 /**
  * Strict allowlist of website navigation actions Ultron is permitted to execute.

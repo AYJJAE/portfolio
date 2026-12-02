@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowRight, Compass, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Compass, ExternalLink, Sparkles } from 'lucide-react';
 import { MULTIVERSE_PORTALS, type PortalDefinition } from '../../config/portals';
 import { portfolioData } from '../../config/portfolio';
 import {
@@ -7,6 +7,8 @@ import {
   isWebGLAvailable,
   type ProjectedPortal,
 } from '../../three/UniverseEngine';
+import { isTargetInsideInteractiveOrScrollable } from '../../three/gpuQuality';
+import { transitionController } from '../../controllers/PortalTransitionController';
 import { audioEngine } from '../../audio/AudioEngine';
 import { LandingHero } from './LandingHero';
 import './MultiverseLanding.css';
@@ -88,35 +90,51 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
     }, 3600);
   }, []);
 
-  // Trigger 120Hz deterministic 3D portal warp with strict overlap lock
+  // Trigger 120Hz deterministic 3D portal warp via centralized PortalTransitionController
   const enterPortal = useCallback(
     (portal: PortalDefinition) => {
-      if (isWarpingRef.current) return;
+      if (isWarpingRef.current || transitionController.isTransitioning()) return;
 
       if (portal.status === 'future') {
         showFutureNotice(portal);
         return;
       }
 
-      onPreloadRef.current(portal);
-      if (portal.targetView === 'achievements') {
-        audioEngine.playVaultUnlock();
-      } else if (portal.targetView === 'skills') {
-        audioEngine.playNeuralPortalActivate();
-      }
-      audioEngine.playHyperspaceWarp(portal.harmonicHz);
-
       if (!use3D || !engineRef.current) {
         onFallbackRef.current(portal);
         return;
       }
 
+      const tid = transitionController.begin({
+        targetView: portal.targetView,
+        label: portal.label,
+        preload: () => onPreloadRef.current(portal),
+        activationSfx: () => {
+          if (portal.targetView === 'achievements') {
+            audioEngine.playVaultUnlock();
+          } else if (portal.targetView === 'skills') {
+            audioEngine.playNeuralPortalActivate();
+          } else if (portal.targetView === 'journey') {
+            audioEngine.playTemporalPortalActivate();
+          } else if (portal.targetView === 'competitions') {
+            audioEngine.playArenaPortalLock();
+          } else if (portal.targetView === 'contact') {
+            audioEngine.playCommPortalLock();
+          }
+        },
+        warpSfx: () => audioEngine.playHyperspaceWarp(portal.harmonicHz),
+      });
+      if (tid === null) return;
+
       const started = engineRef.current.triggerPortalHyperspace(
         portal.id,
         () => {
-          onReadyRef.current(portal);
+          transitionController.commitMidpoint(tid, portal.targetView, () => {
+            onReadyRef.current(portal);
+          });
         },
         () => {
+          transitionController.finish(tid);
           isWarpingRef.current = false;
           setIsWarping(false);
           setWarpingDestination(null);
@@ -127,6 +145,8 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
         isWarpingRef.current = true;
         setIsWarping(true);
         setWarpingDestination(portal.label);
+      } else {
+        transitionController.finish(tid);
       }
     },
     [showFutureNotice, use3D]
@@ -279,9 +299,9 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
         }
 
         // 3. Render ONLY the active focused portal's typography strictly underneath its 3D bottom rim
-        //    (guaranteed ZERO text mixing or hochpoch on any screen!)
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+        //    (uses visualViewport height so iOS Safari navigation bars never clip text!)
+        const width = window.visualViewport?.width || window.innerWidth;
+        const height = window.visualViewport?.height || window.innerHeight;
         const activeStopPortal =
           stopIndexRef.current >= 1 && stopIndexRef.current <= TOTAL_PORTALS
             ? MULTIVERSE_PORTALS[stopIndexRef.current - 1]
@@ -306,13 +326,13 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
             continue;
           }
 
-          const isMobile = width < 640;
+          const isMobile = width < 820;
           const clampedX = isMobile
             ? width * 0.5
             : Math.max(120, Math.min(width - 120, item.x));
-          const clampedY = isMobile
-            ? Math.max(180, Math.min(height - 175, item.y))
-            : Math.max(120, Math.min(height - 155, item.y));
+          const minY = isMobile ? Math.min(height * 0.52, 190) : 120;
+          const maxY = isMobile ? Math.max(minY, height - 188) : height - 155;
+          const clampedY = Math.max(minY, Math.min(maxY, item.y));
           const alpha = Math.min(1, item.proximity * 1.45 + (item.isHovered ? 0.4 : 0));
 
           el.style.opacity = alpha.toFixed(3);
@@ -399,15 +419,17 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
       }
     };
 
-    // 2. Touchscreen Vertical Swipe (strictly 1 stop per swipe on iPhone / iPad / Android)
+    // 2. Touchscreen Vertical Swipe (strictly 1 stop per swipe; respects Hero scroll & UI controls)
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchTarget: EventTarget | null = null;
     let touchConsumed = false;
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      touchTarget = e.target;
       touchConsumed = false;
     };
 
@@ -417,17 +439,10 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
       const dy = e.touches[0].clientY - touchStartY;
 
       // Only handle dominant vertical swipes; horizontal drags remain free for subtle cosmic look
-      if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
 
-      // Respect internal Hero scrolling on tiny portrait screens
-      if (stopIndexRef.current === 0 && heroLayerRef.current) {
-        const hero = heroLayerRef.current;
-        const canScrollInternally = hero.scrollHeight > hero.clientHeight + 4;
-        if (canScrollInternally) {
-          const atBottom = hero.scrollTop + hero.clientHeight >= hero.scrollHeight - 4;
-          if (dy > 0 || !atBottom) return;
-        }
-      }
+      // Never hijack finger scrolling inside Hero or interactive overlays (e.g. Spotify drawer)
+      if (isTargetInsideInteractiveOrScrollable(touchTarget, dy)) return;
 
       touchConsumed = true;
       if (dy < 0) {
@@ -435,6 +450,11 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
       } else {
         stepByOneRef.current(-1); // Swipe down -> previous portal
       }
+    };
+
+    const onTouchCancel = () => {
+      touchConsumed = true;
+      touchTarget = null;
     };
 
     // 3. Keyboard Navigation (ArrowDown/Up, PageDown/Up, Space, Enter)
@@ -460,12 +480,14 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchcancel', onTouchCancel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [use3D]);
@@ -502,7 +524,7 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
 
           <nav className="mv-topbar-links" aria-label="Primary Navigation">
             <a
-              href="#professional"
+              href="/professional"
               className="mv-prof-link"
               onClick={handleProfessionalLinkClick}
             >
@@ -591,7 +613,7 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
 
         <nav className="mv-topbar-links" aria-label="Quick Universe Navigation">
           <a
-            href="#professional"
+            href="/professional"
             className="mv-prof-link"
             onClick={handleProfessionalLinkClick}
             title="Open the complete classic Professional Portfolio site"
@@ -607,14 +629,6 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
           >
             <Compass size={14} />
             <span>Portals</span>
-          </button>
-          <span className="mv-top-divider mv-hide-mobile" aria-hidden="true" />
-          <button
-            type="button"
-            className="mv-top-link mv-top-btn mv-hide-mobile"
-            onClick={() => handleQuickPortalWarp('informal')}
-          >
-            <span>Informal Rift</span>
           </button>
         </nav>
       </header>
@@ -769,6 +783,28 @@ export const MultiverseLanding: React.FC<MultiverseLandingProps> = ({
           </>
         )}
       </div>
+
+      {/* 5b. MOBILE TOUCH STEPPER (44px Prev/Next buttons in bottom-right during portal exploration) */}
+      {inUniverseZone && (
+        <div className="mv-mobile-stepper" aria-label="Portal navigation">
+          <button
+            type="button"
+            className="mv-mobile-step-btn"
+            onClick={() => stepByOne(-1)}
+            aria-label="Previous portal"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            className="mv-mobile-step-btn"
+            onClick={() => stepByOne(1)}
+            aria-label="Next portal"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      )}
 
       {/* Future Playground Calibration Notice */}
       {futureNotice && (

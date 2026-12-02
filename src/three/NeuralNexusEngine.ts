@@ -14,6 +14,11 @@ import {
   type NeuralSynapse,
 } from '../config/neuralNexus';
 import { CinematicPostShader, WORMHOLE_FRAGMENT_SHADER, WORMHOLE_VERTEX_SHADER } from './shaders';
+import {
+  AdaptiveFramePacer,
+  detectGpuQualityProfile,
+  disposeThreeResources,
+} from './gpuQuality';
 
 export type NexusChamber = 'network' | 'verified' | 'return';
 
@@ -253,12 +258,8 @@ export class NeuralNexusEngine {
   private isPaused = false;
   private frameCounter = 0;
 
-  private emaFrameMs = 8.33;
+  private pacer: AdaptiveFramePacer;
   private currentDpr: number;
-  private maxDpr: number;
-  private minDpr = 0.75;
-  private highLoadFrames = 0;
-  private lowLoadFrames = 0;
   private isCoarsePointer: boolean;
   private baseFov = 54;
   private viewportW = 1280;
@@ -359,22 +360,20 @@ export class NeuralNexusEngine {
   constructor(container: HTMLElement, callbacks: NeuralNexusCallbacks = {}) {
     this.container = container;
     this.callbacks = callbacks;
-    this.isCoarsePointer =
-      typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+
+    const quality = detectGpuQualityProfile();
+    this.pacer = new AdaptiveFramePacer('NeuralNexusEngine', quality);
+    this.isCoarsePointer = quality.isCoarsePointer;
+    this.currentDpr = this.pacer.currentDpr;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     this.viewportW = width;
     this.viewportH = height;
 
-    const deviceDpr = window.devicePixelRatio || 1;
-    this.maxDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.5 : 1.75);
-    this.currentDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.25 : 1.5);
-
     // 1. WebGL Renderer
     this.renderer = new THREE.WebGLRenderer({
-      antialias: false,
+      antialias: !quality.usePostProcessing,
       powerPreference: 'high-performance',
       alpha: false,
       stencil: false,
@@ -383,7 +382,7 @@ export class NeuralNexusEngine {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(this.currentDpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.14;
+    this.renderer.toneMappingExposure = quality.usePostProcessing ? 1.14 : 1.25;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
@@ -1210,6 +1209,7 @@ export class NeuralNexusEngine {
   private bindEvents(): void {
     window.addEventListener('resize', this.handleResize, { passive: true });
     window.addEventListener('orientationchange', this.handleResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', this.handleResize, { passive: true });
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
     const dom = this.renderer.domElement;
@@ -1235,11 +1235,9 @@ export class NeuralNexusEngine {
 
     this.viewportW = width;
     this.viewportH = height;
-    this.isCoarsePointer =
-      window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-    const deviceDpr = window.devicePixelRatio || 1;
-    this.maxDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.5 : 1.75);
-    this.currentDpr = Math.min(this.currentDpr, this.maxDpr);
+    const nextProfile = detectGpuQualityProfile();
+    this.isCoarsePointer = nextProfile.isCoarsePointer;
+    this.currentDpr = Math.min(this.currentDpr, nextProfile.maxDpr);
 
     this.baseFov = this.computeResponsiveFov(width, height);
     this.camera.aspect = width / height;
@@ -1300,7 +1298,7 @@ export class NeuralNexusEngine {
     if (this.returnWarp) return;
     if (e.pointerId !== this.dragPointerId) return;
 
-    const wasTap = this.dragMaxDist < 12 && e.target === this.renderer.domElement;
+    const wasTap = this.dragMaxDist < 16 && e.target === this.renderer.domElement;
     this.dragActive = false;
     this.dragPointerId = null;
 
@@ -1342,6 +1340,7 @@ export class NeuralNexusEngine {
   // ---------------------------------------------------------------------------
 
   private start(): void {
+    this.pacer.publishGlobalTelemetry(this.renderer);
     const tick = (nowMs: number) => {
       if (this.disposed || this.isPaused) {
         this.rafId = null;
@@ -1355,7 +1354,11 @@ export class NeuralNexusEngine {
       const elapsed = (nowMs - this.startTimeMs) * 0.001;
       this.frameCounter++;
 
-      this.updateAdaptiveDpr(rawDtMs);
+      this.pacer.sample(rawDtMs, (nextDpr) => {
+        this.currentDpr = nextDpr;
+        this.renderer.setPixelRatio(this.currentDpr);
+        this.composer.setPixelRatio(this.currentDpr);
+      });
 
       if (this.returnWarp) {
         this.updateReturnWarp(dt, elapsed);
@@ -1366,34 +1369,13 @@ export class NeuralNexusEngine {
         this.updateSceneEntities(dt, elapsed);
       }
 
-      this.composer.render();
+      if (this.pacer.postProcessingEnabled) {
+        this.composer.render();
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
     };
     this.rafId = requestAnimationFrame(tick);
-  }
-
-  private updateAdaptiveDpr(rawDtMs: number): void {
-    if (rawDtMs > 0.5 && rawDtMs < 120) {
-      this.emaFrameMs = this.emaFrameMs * 0.92 + rawDtMs * 0.08;
-    }
-    if (this.frameCounter % 45 !== 0) return;
-
-    if (this.emaFrameMs > 18.5 && this.currentDpr > this.minDpr) {
-      this.highLoadFrames++;
-      this.lowLoadFrames = 0;
-      if (this.highLoadFrames >= 2) {
-        this.currentDpr = Math.max(this.minDpr, Number((this.currentDpr - 0.15).toFixed(2)));
-        this.renderer.setPixelRatio(this.currentDpr);
-        this.highLoadFrames = 0;
-      }
-    } else if (this.emaFrameMs < 10.2 && this.currentDpr < this.maxDpr) {
-      this.lowLoadFrames++;
-      this.highLoadFrames = 0;
-      if (this.lowLoadFrames >= 4) {
-        this.currentDpr = Math.min(this.maxDpr, Number((this.currentDpr + 0.1).toFixed(2)));
-        this.renderer.setPixelRatio(this.currentDpr);
-        this.lowLoadFrames = 0;
-      }
-    }
   }
 
   private updateScanner(dt: number): void {
@@ -1802,6 +1784,7 @@ export class NeuralNexusEngine {
 
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
 
     const dom = this.renderer.domElement;
@@ -1810,19 +1793,6 @@ export class NeuralNexusEngine {
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerCancel);
 
-    this.scene.traverse((obj) => {
-      if ((obj as THREE.Mesh).geometry) {
-        (obj as THREE.Mesh).geometry.dispose();
-      }
-      const mat = (obj as THREE.Mesh).material;
-      if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-      else if (mat) mat.dispose();
-    });
-
-    this.composer.dispose();
-    this.renderer.dispose();
-    if (dom.parentNode === this.container) {
-      this.container.removeChild(dom);
-    }
+    disposeThreeResources(this.scene, this.renderer, this.composer, this.container);
   }
 }

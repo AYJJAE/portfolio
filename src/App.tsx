@@ -1,18 +1,25 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ClickSpark } from './components/ClickSpark';
 import { MultiverseLanding } from './components/multiverse/MultiverseLanding';
 import { AudioControls } from './components/multiverse/AudioControls';
 import { PhoneViewModal } from './components/multiverse/PhoneViewModal';
+import { UltronCompanion } from './components/ultron/UltronCompanion';
 import {
   HyperspaceOverlay,
   type HyperspaceRequest,
 } from './components/multiverse/HyperspaceOverlay';
 import {
-  findPortalByHash,
+  MULTIVERSE_PORTALS,
   type AppRouteView,
   type PortalDefinition,
 } from './config/portals';
+import {
+  pushCleanPath,
+  resolveAndMigrateCurrentLocation,
+} from './utils/router';
+import type { UltronNavTarget } from './config/ultronKnowledge';
 import { audioEngine } from './audio/AudioEngine';
+import { transitionController } from './controllers/PortalTransitionController';
 import './components/multiverse/MultiverseLanding.css';
 import './App.css';
 
@@ -23,57 +30,22 @@ const loadAchievementsVaultPage = () =>
   import('./pages/AchievementsVaultPage').then((m) => ({ default: m.AchievementsVaultPage }));
 const loadSkillsNexusPage = () =>
   import('./pages/SkillsNexusPage').then((m) => ({ default: m.SkillsNexusPage }));
+const loadJourneyContinuumPage = () =>
+  import('./pages/JourneyContinuumPage').then((m) => ({ default: m.JourneyContinuumPage }));
+const loadCompetitionsArenaPage = () =>
+  import('./pages/CompetitionsArenaPage').then((m) => ({ default: m.CompetitionsArenaPage }));
+const loadContactArrayPage = () =>
+  import('./pages/ContactArrayPage').then((m) => ({ default: m.ContactArrayPage }));
 const loadPortfolioView = () =>
   import('./pages/PortfolioView').then((m) => ({ default: m.PortfolioView }));
-const loadInformalPage = () =>
-  import('./components/InformalPage').then((m) => ({ default: m.InformalPage }));
 
 const AboutMemoryPage = lazy(loadAboutMemoryPage);
 const AchievementsVaultPage = lazy(loadAchievementsVaultPage);
 const SkillsNexusPage = lazy(loadSkillsNexusPage);
+const JourneyContinuumPage = lazy(loadJourneyContinuumPage);
+const CompetitionsArenaPage = lazy(loadCompetitionsArenaPage);
+const ContactArrayPage = lazy(loadContactArrayPage);
 const PortfolioView = lazy(loadPortfolioView);
-const InformalPage = lazy(loadInformalPage);
-
-function resolveInitialRoute(): { view: AppRouteView; sectionId?: string } {
-  if (typeof window === 'undefined') return { view: 'landing' };
-  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  const hash = window.location.hash.toLowerCase();
-
-  // Dedicated route for the complete preserved original site (/professional or #professional)
-  if (path === '/professional' || hash === '#professional') {
-    return { view: 'portfolio', sectionId: undefined };
-  }
-
-  if (path === '/about' || hash === '#about') {
-    return { view: 'about' };
-  }
-
-  if (
-    path === '/achievements' ||
-    path === '/projects' ||
-    hash === '#achievements' ||
-    hash === '#projects'
-  ) {
-    return { view: 'achievements', sectionId: 'projects' };
-  }
-
-  if (path === '/skills' || hash === '#skills') {
-    return { view: 'skills', sectionId: 'skills' };
-  }
-
-  if (path === '/certifications' || hash === '#certifications') {
-    return { view: 'portfolio', sectionId: 'certifications' };
-  }
-
-  if (!hash || hash === '#' || hash === '#universe' || hash === '#home') {
-    return { view: 'landing' };
-  }
-  const match = findPortalByHash(hash);
-  if (match && match.status === 'active') {
-    return { view: match.targetView, sectionId: match.sectionId };
-  }
-  return { view: 'landing' };
-}
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState<boolean>(() => {
@@ -93,7 +65,7 @@ function usePrefersReducedMotion(): boolean {
 }
 
 function App() {
-  const initial = resolveInitialRoute();
+  const [initial] = useState(() => resolveAndMigrateCurrentLocation());
   const [currentView, setCurrentView] = useState<AppRouteView>(initial.view);
   const [targetSectionId, setTargetSectionId] = useState<string | undefined>(
     initial.sectionId
@@ -106,334 +78,480 @@ function App() {
         ? 3
         : initial.view === 'skills'
           ? 4
-          : 0
+          : initial.view === 'journey'
+            ? 5
+            : initial.view === 'competitions'
+              ? 6
+              : initial.view === 'contact'
+                ? 7
+                : 0
   );
   const [hyperspaceReq, setHyperspaceReq] = useState<HyperspaceRequest | null>(null);
-  const hyperspaceActiveRef = useRef(false);
   const [emergenceKey, setEmergenceKey] = useState<number>(0);
   const reducedMotion = usePrefersReducedMotion();
 
-  // Keep global audio controller synced with active page (switches Spotify track automatically!)
+  // Keep global audio controller synced with active page (never restarts if same song!)
   useEffect(() => {
     void audioEngine.setRoute(currentView);
   }, [currentView]);
 
-  // Honor browser Back / Forward & direct hash navigation
+  // Honor browser Back / Forward & auto-migrate any legacy hash navigation cleanly
   useEffect(() => {
     const syncRouteFromLocation = () => {
-      const resolved = resolveInitialRoute();
+      transitionController.cancelAll();
+      setHyperspaceReq(null);
+      const resolved = resolveAndMigrateCurrentLocation();
       setCurrentView(resolved.view);
       setTargetSectionId(resolved.sectionId);
       if (
         resolved.view === 'landing' ||
-        resolved.view === 'informal' ||
         resolved.view === 'about' ||
         resolved.view === 'achievements' ||
-          resolved.view === 'skills'
+        resolved.view === 'skills' ||
+        resolved.view === 'journey' ||
+        resolved.view === 'competitions' ||
+        resolved.view === 'contact'
       ) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-};
-window.addEventListener('hashchange', syncRouteFromLocation);
-window.addEventListener('popstate', syncRouteFromLocation);
-return () => {
-  window.removeEventListener('hashchange', syncRouteFromLocation);
-  window.removeEventListener('popstate', syncRouteFromLocation);
-};
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    };
+    window.addEventListener('popstate', syncRouteFromLocation);
+    window.addEventListener('hashchange', syncRouteFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncRouteFromLocation);
+      window.removeEventListener('hashchange', syncRouteFromLocation);
+    };
   }, []);
 
-const preloadDestination = useCallback((portal: PortalDefinition) => {
-  if (portal.targetView === 'about') {
-    void loadAboutMemoryPage();
-  } else if (portal.targetView === 'achievements') {
-    void loadAchievementsVaultPage();
-  } else if (portal.targetView === 'skills') {
-    void loadSkillsNexusPage();
-  } else if (portal.targetView === 'portfolio') {
-    void loadPortfolioView();
-  } else if (portal.targetView === 'informal') {
-    void loadInformalPage();
-  }
-}, []);
-
-const commitDestination = useCallback((view: AppRouteView, sectionId?: string, hash?: string) => {
-  if (hash !== undefined) {
-    const nextUrl = hash ? `${window.location.pathname}${hash}` : window.location.pathname;
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, '', nextUrl);
-    }
-  }
-  setTargetSectionId(sectionId);
-  setCurrentView(view);
-  if (
-    view === 'landing' ||
-    view === 'informal' ||
-    view === 'about' ||
-      view === 'achievements' ||
-      view === 'skills'
-    ) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+  const preloadDestination = useCallback((portal: PortalDefinition) => {
+    if (portal.targetView === 'about') {
+      void loadAboutMemoryPage();
+    } else if (portal.targetView === 'achievements') {
+      void loadAchievementsVaultPage();
+    } else if (portal.targetView === 'skills') {
+      void loadSkillsNexusPage();
+    } else if (portal.targetView === 'journey') {
+      void loadJourneyContinuumPage();
+    } else if (portal.targetView === 'competitions') {
+      void loadCompetitionsArenaPage();
+    } else if (portal.targetView === 'contact') {
+      void loadContactArrayPage();
+    } else if (portal.targetView === 'portfolio') {
+      void loadPortfolioView();
     }
   }, []);
 
-// Reusable real-time 3D WebGL hyperspace jump between any two views (overlap-protected)
-const triggerStandaloneWarp = useCallback(
-  (opts: {
-    label: string;
-    primaryColor: string;
-    secondaryColor: string;
-    harmonicHz?: number;
-    reverse?: boolean;
-    view: AppRouteView;
-    sectionId?: string;
-    hash: string;
-  }) => {
-    if (hyperspaceActiveRef.current) return;
-    hyperspaceActiveRef.current = true;
+      const commitDestination = useCallback((view: AppRouteView, sectionId?: string, path?: string) => {
+        if (path !== undefined) {
+          pushCleanPath(path);
+        }
+        setTargetSectionId(sectionId);
+        setCurrentView(view);
+        if (
+          view === 'landing' ||
+          view === 'about' ||
+          view === 'achievements' ||
+          view === 'skills' ||
+          view === 'journey' ||
+          view === 'competitions' ||
+          view === 'contact'
+        ) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      }, []);
 
-    if (opts.view === 'about') void loadAboutMemoryPage();
-    if (opts.view === 'achievements') void loadAchievementsVaultPage();
-    if (opts.view === 'skills') void loadSkillsNexusPage();
-    if (opts.view === 'portfolio') void loadPortfolioView();
-    if (opts.view === 'informal') void loadInformalPage();
+      // Centralized real-time 3D WebGL hyperspace jump between any two views (overlap-protected)
+      const triggerStandaloneWarp = useCallback(
+        (opts: {
+          label: string;
+          primaryColor: string;
+          secondaryColor: string;
+          harmonicHz?: number;
+          reverse?: boolean;
+          view: AppRouteView;
+          sectionId?: string;
+          path: string;
+        }) => {
+          const tid = transitionController.begin({
+            targetView: opts.view,
+            label: opts.label,
+            preload: () => {
+              if (opts.view === 'about') void loadAboutMemoryPage();
+              if (opts.view === 'achievements') void loadAchievementsVaultPage();
+              if (opts.view === 'skills') void loadSkillsNexusPage();
+              if (opts.view === 'journey') void loadJourneyContinuumPage();
+              if (opts.view === 'competitions') void loadCompetitionsArenaPage();
+              if (opts.view === 'contact') void loadContactArrayPage();
+              if (opts.view === 'portfolio') void loadPortfolioView();
+            },
+            warpSfx: () => {
+              if (opts.reverse) {
+                audioEngine.playReverseWarp(opts.harmonicHz ?? 293.66);
+              } else {
+                audioEngine.playHyperspaceWarp(opts.harmonicHz ?? 261.63);
+              }
+            },
+          });
+          if (tid === null) return;
 
-    if (opts.reverse) {
-      audioEngine.playReverseWarp(opts.harmonicHz ?? 293.66);
-    } else {
-      audioEngine.playHyperspaceWarp(opts.harmonicHz ?? 261.63);
-    }
+          setHyperspaceReq({
+            label: opts.label,
+            primaryColor: opts.primaryColor,
+            secondaryColor: opts.secondaryColor,
+            onMidpoint: () => {
+              transitionController.commitMidpoint(tid, opts.view, () => {
+                commitDestination(opts.view, opts.sectionId, opts.path);
+              });
+            },
+            onComplete: () => {
+              transitionController.finish(tid);
+              setHyperspaceReq(null);
+            },
+          });
+        },
+        [commitDestination]
+      );
 
-    setHyperspaceReq({
-      label: opts.label,
-      primaryColor: opts.primaryColor,
-      secondaryColor: opts.secondaryColor,
-      onMidpoint: () => {
-        commitDestination(opts.view, opts.sectionId, opts.hash);
-      },
-      onComplete: () => {
-        hyperspaceActiveRef.current = false;
-        setHyperspaceReq(null);
-      },
-    });
-  },
-  [commitDestination]
-);
+      const handlePortalDestinationReady = useCallback(
+        (portal: PortalDefinition) => {
+          setEmergenceKey((k) => k + 1);
+          commitDestination(portal.targetView, portal.sectionId, portal.path);
+        },
+        [commitDestination]
+      );
 
-const handlePortalDestinationReady = useCallback(
-  (portal: PortalDefinition) => {
-    setEmergenceKey((k) => k + 1);
-    commitDestination(portal.targetView, portal.sectionId, portal.hash);
-  },
-  [commitDestination]
-);
-
-const handleFallbackNavigate = useCallback(
-  (portal: PortalDefinition) => {
-    triggerStandaloneWarp({
-      label: portal.label,
-      primaryColor: portal.primaryColor,
-      secondaryColor: portal.secondaryColor,
-      harmonicHz: portal.harmonicHz,
-      view: portal.targetView,
-      sectionId: portal.sectionId,
-      hash: portal.hash,
-    });
-  },
-  [triggerStandaloneWarp]
-);
-
-return (
-  <>
-    {currentView === 'landing' && (
-      <MultiverseLanding
-        reducedMotion={reducedMotion}
-        initialStopIndex={savedLandingStop}
-        onStopIndexChange={setSavedLandingStop}
-        onPreloadDestination={preloadDestination}
-        onPortalDestinationReady={handlePortalDestinationReady}
-        onFallbackNavigate={handleFallbackNavigate}
-        onOpenProfessionalSite={() =>
+      const handleFallbackNavigate = useCallback(
+        (portal: PortalDefinition) => {
           triggerStandaloneWarp({
-            label: 'Professional Site',
-            primaryColor: '#06b6d4',
-            secondaryColor: '#3b82f6',
-            harmonicHz: 261.63,
-            view: 'portfolio',
-            sectionId: undefined,
-            hash: '#professional',
-          })
-        }
-      />
-    )}
+            label: portal.label,
+            primaryColor: portal.primaryColor,
+            secondaryColor: portal.secondaryColor,
+            harmonicHz: portal.harmonicHz,
+            view: portal.targetView,
+            sectionId: portal.sectionId,
+            path: portal.path,
+          });
+        },
+        [triggerStandaloneWarp]
+      );
 
-    {currentView === 'about' && (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-gold">
-            Entering Memory Universe...
-          </div>
-        }
-      >
-        <AboutMemoryPage
-          reducedMotion={reducedMotion}
-          onReturnMidpoint={() => {
-            setEmergenceKey((k) => k + 1);
-            commitDestination('landing', undefined, '');
-          }}
-          onFallbackReturn={() =>
+      // Strict allowlisted navigation handler for ULTRON natural-language & quick-jump commands
+      const handleUltronNavigate = useCallback(
+        (target: UltronNavTarget) => {
+          if (target === 'landing') {
+            if (currentView === 'landing') return;
             triggerStandaloneWarp({
               label: 'Multiverse Hub',
-              primaryColor: '#fbbf24',
-              secondaryColor: '#22d3ee',
+              primaryColor: '#ff1e3c',
+              secondaryColor: '#fbbf24',
               harmonicHz: 293.66,
               reverse: true,
               view: 'landing',
-              hash: '',
-            })
+              path: '/',
+            });
+            return;
           }
-        />
-      </Suspense>
-    )}
 
-    {currentView === 'achievements' && (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-gold">
-            Unlocking Legacy Vault...
-          </div>
-        }
-      >
-        <AchievementsVaultPage
-          reducedMotion={reducedMotion}
-          onReturnMidpoint={() => {
-            setEmergenceKey((k) => k + 1);
-            commitDestination('landing', undefined, '');
-          }}
-          onFallbackReturn={() =>
+          if (target === 'professional') {
+            if (currentView === 'portfolio' && !targetSectionId) return;
             triggerStandaloneWarp({
-              label: 'Multiverse Hub',
-              primaryColor: '#e5c158',
-              secondaryColor: '#22d3ee',
-              harmonicHz: 246.94,
-              reverse: true,
-              view: 'landing',
-              hash: '',
-            })
+              label: 'Professional Site',
+              primaryColor: '#06b6d4',
+              secondaryColor: '#ff1e3c',
+              harmonicHz: 261.63,
+              view: 'portfolio',
+              sectionId: undefined,
+              path: '/professional',
+            });
+            return;
           }
-        />
-      </Suspense>
-    )}
 
-    {currentView === 'skills' && (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-cyan-400">
-            Initializing Neural Nexus...
-          </div>
-        }
-      >
-        <SkillsNexusPage
-          reducedMotion={reducedMotion}
-          onReturnMidpoint={() => {
-            setEmergenceKey((k) => k + 1);
-            commitDestination('landing', undefined, '');
-          }}
-          onFallbackReturn={() =>
-            triggerStandaloneWarp({
-              label: 'Multiverse Hub',
-              primaryColor: '#00e5ff',
-              secondaryColor: '#3b82f6',
-              harmonicHz: 329.63,
-              reverse: true,
-              view: 'landing',
-              hash: '',
-            })
+          const matchedPortal = MULTIVERSE_PORTALS.find((p) => p.id === target);
+          if (!matchedPortal || matchedPortal.status !== 'active') return;
+
+          if (
+            currentView === matchedPortal.targetView &&
+            (!matchedPortal.sectionId || targetSectionId === matchedPortal.sectionId)
+          ) {
+            return;
           }
-        />
-      </Suspense>
-    )}
 
-    {(currentView === 'portfolio' || currentView === 'informal') && (
-      <ClickSpark
-        sparkColor="#06b6d4"
-        sparkSize={20}
-        sparkRadius={25}
-        sparkCount={10}
-        duration={400}
-      >
-        {currentView === 'portfolio' && (
-          <Suspense
-            fallback={
-              <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-cyan-400">
-                Synchronizing Dimension...
-              </div>
-            }
-          >
-            <PortfolioView
-              initialSectionId={targetSectionId}
-              onReturnToUniverse={() =>
+          const portalIdx = MULTIVERSE_PORTALS.indexOf(matchedPortal);
+          if (portalIdx >= 0) {
+            setSavedLandingStop(portalIdx + 1);
+          }
+
+          triggerStandaloneWarp({
+            label: matchedPortal.label,
+            primaryColor: matchedPortal.primaryColor,
+            secondaryColor: matchedPortal.secondaryColor,
+            harmonicHz: matchedPortal.harmonicHz,
+            view: matchedPortal.targetView,
+            sectionId: matchedPortal.sectionId,
+            path: matchedPortal.path,
+          });
+        },
+        [currentView, targetSectionId, triggerStandaloneWarp]
+      );
+
+      return (
+        <>
+          {currentView === 'landing' && (
+            <MultiverseLanding
+              reducedMotion={reducedMotion}
+              initialStopIndex={savedLandingStop}
+              onStopIndexChange={setSavedLandingStop}
+              onPreloadDestination={preloadDestination}
+              onPortalDestinationReady={handlePortalDestinationReady}
+              onFallbackNavigate={handleFallbackNavigate}
+              onOpenProfessionalSite={() =>
                 triggerStandaloneWarp({
-                  label: 'Multiverse Origin',
-                  primaryColor: '#fbbf24',
-                  secondaryColor: '#22d3ee',
-                  harmonicHz: 220,
-                  reverse: true,
-                  view: 'landing',
-                  hash: '',
+                  label: 'Professional Site',
+                  primaryColor: '#06b6d4',
+                  secondaryColor: '#3b82f6',
+                  harmonicHz: 261.63,
+                  view: 'portfolio',
+                  sectionId: undefined,
+                  path: '/professional',
                 })
               }
             />
-          </Suspense>
-        )}
+          )}
 
-        {currentView === 'informal' && (
-          <Suspense
-            fallback={
-              <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-cyan-400">
-                Loading Console...
-              </div>
-            }
-          >
-            <div className="w-full h-full">
-              <InformalPage
-                onBack={() =>
+          {currentView === 'about' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-gold">
+                  Entering Memory Universe...
+                </div>
+              }
+            >
+              <AboutMemoryPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
                   triggerStandaloneWarp({
                     label: 'Multiverse Hub',
-                    primaryColor: '#22d3ee',
-                    secondaryColor: '#3b82f6',
-                    harmonicHz: 261.63,
+                    primaryColor: '#fbbf24',
+                    secondaryColor: '#22d3ee',
+                    harmonicHz: 293.66,
                     reverse: true,
                     view: 'landing',
-                    hash: '',
+                    path: '/',
                   })
                 }
               />
-            </div>
-          </Suspense>
-        )}
-      </ClickSpark>
-    )}
+            </Suspense>
+          )}
 
-    {/* Reusable Real-Time 3D WebGL Hyperspace Transition Overlay */}
-    <HyperspaceOverlay request={hyperspaceReq} reducedMotion={reducedMotion} />
+          {currentView === 'achievements' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-gold">
+                  Unlocking Legacy Vault...
+                </div>
+              }
+            >
+              <AchievementsVaultPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
+                  triggerStandaloneWarp({
+                    label: 'Multiverse Hub',
+                    primaryColor: '#e5c158',
+                    secondaryColor: '#22d3ee',
+                    harmonicHz: 246.94,
+                    reverse: true,
+                    view: 'landing',
+                    path: '/',
+                  })
+                }
+              />
+            </Suspense>
+          )}
 
-    {/* Seamless Starlight Emergence Veil when exiting a 3D Portal */}
-    {emergenceKey > 0 && (
-      <div
-        key={emergenceKey}
-        className="mv-emergence-veil"
-        aria-hidden="true"
-        onAnimationEnd={() => setEmergenceKey(0)}
-      />
-    )}
+          {currentView === 'skills' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-cyan-400">
+                  Initializing Neural Nexus...
+                </div>
+              }
+            >
+              <SkillsNexusPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
+                  triggerStandaloneWarp({
+                    label: 'Multiverse Hub',
+                    primaryColor: '#00e5ff',
+                    secondaryColor: '#3b82f6',
+                    harmonicHz: 329.63,
+                    reverse: true,
+                    view: 'landing',
+                    path: '/',
+                  })
+                }
+              />
+            </Suspense>
+          )}
 
-    {/* Persistent Global Spotify & SFX Controller */}
-    <AudioControls />
+          {currentView === 'journey' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-violet-300">
+                  Entering Temporal Continuum...
+                </div>
+              }
+            >
+              <JourneyContinuumPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
+                  triggerStandaloneWarp({
+                    label: 'Multiverse Hub',
+                    primaryColor: '#8b5cf6',
+                    secondaryColor: '#f59e0b',
+                    harmonicHz: 349.23,
+                    reverse: true,
+                    view: 'landing',
+                    path: '/',
+                  })
+                }
+              />
+            </Suspense>
+          )}
 
-    {/* Temporary Dev-Only Phone View Emulator & Scannable LAN QR */}
-    <PhoneViewModal />
-  </>
-);
-}
+          {currentView === 'competitions' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-white">
+                  Entering The Arena...
+                </div>
+              }
+            >
+              <CompetitionsArenaPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
+                  triggerStandaloneWarp({
+                    label: 'Multiverse Hub',
+                    primaryColor: '#ff1e3c',
+                    secondaryColor: '#e2e8f0',
+                    harmonicHz: 392.0,
+                    reverse: true,
+                    view: 'landing',
+                    path: '/',
+                  })
+                }
+              />
+            </Suspense>
+          )}
 
-export default App;
+          {currentView === 'contact' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-emerald-400">
+                  Calibrating Communication Array...
+                </div>
+              }
+            >
+              <ContactArrayPage
+                reducedMotion={reducedMotion}
+                onReturnMidpoint={() => {
+                  setEmergenceKey((k) => k + 1);
+                  commitDestination('landing', undefined, '/');
+                }}
+                onFallbackReturn={() =>
+                  triggerStandaloneWarp({
+                    label: 'Multiverse Hub',
+                    primaryColor: '#10b981',
+                    secondaryColor: '#fef3c7',
+                    harmonicHz: 493.88,
+                    reverse: true,
+                    view: 'landing',
+                    path: '/',
+                  })
+                }
+              />
+            </Suspense>
+          )}
+
+          {currentView === 'portfolio' && (
+            <ClickSpark
+              sparkColor="#06b6d4"
+              sparkSize={20}
+              sparkRadius={25}
+              sparkCount={10}
+              duration={400}
+            >
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-main flex items-center justify-center text-xs font-mono uppercase tracking-widest text-cyan-400">
+                    Synchronizing Dimension...
+                  </div>
+                }
+              >
+                <PortfolioView
+                  initialSectionId={targetSectionId}
+                  onReturnToUniverse={() =>
+                    triggerStandaloneWarp({
+                      label: 'Multiverse Origin',
+                      primaryColor: '#fbbf24',
+                      secondaryColor: '#22d3ee',
+                      harmonicHz: 220,
+                      reverse: true,
+                      view: 'landing',
+                      path: '/',
+                    })
+                  }
+                />
+              </Suspense>
+            </ClickSpark>
+          )}
+
+          {/* Reusable Real-Time 3D WebGL Hyperspace Transition Overlay */}
+          <HyperspaceOverlay request={hyperspaceReq} reducedMotion={reducedMotion} />
+
+          {/* Seamless Starlight Emergence Veil when exiting a 3D Portal */}
+          {emergenceKey > 0 && (
+            <div
+              key={emergenceKey}
+              className="mv-emergence-veil"
+              aria-hidden="true"
+              onAnimationEnd={() => setEmergenceKey(0)}
+            />
+          )}
+
+          {/* Persistent Global Audio Controls (hidden cleanly while MUSIC_ENABLED === false) */}
+          <AudioControls />
+
+          {/* Persistent ULTRON Multiverse Intelligence Companion (retains context across every route) */}
+          <UltronCompanion
+            currentView={currentView}
+            reducedMotion={reducedMotion}
+            onNavigate={handleUltronNavigate}
+          />
+
+          {/* Temporary Dev-Only Phone View Emulator & Scannable LAN QR */}
+          <PhoneViewModal />
+        </>
+      );
+    }
+
+    export default App;

@@ -8,6 +8,7 @@ import {
   WORMHOLE_FRAGMENT_SHADER,
   WORMHOLE_VERTEX_SHADER,
 } from './shaders';
+import { detectGpuQualityProfile, disposeThreeResources } from './gpuQuality';
 
 function easeInCubic(t: number): number {
   return t * t * t;
@@ -60,16 +61,18 @@ export class StandaloneHyperspaceEngine {
   private midpointFired = false;
   private onMidpointCb: (() => void) | null = null;
   private onCompleteCb: (() => void) | null = null;
+  private usePostProcessing: boolean;
 
   constructor(container: HTMLElement, primaryColor: string, secondaryColor: string) {
     this.container = container;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5);
+    const quality = detectGpuQualityProfile();
+    this.usePostProcessing = quality.usePostProcessing;
+    const dpr = quality.initialDpr;
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: false,
+      antialias: !quality.usePostProcessing,
       powerPreference: 'high-performance',
       alpha: true,
       stencil: false,
@@ -141,7 +144,7 @@ export class StandaloneHyperspaceEngine {
       this.tunnelRings.push(ring);
     }
 
-    const count = isTouch ? 650 : 1200;
+    const count = Math.round(1200 * quality.particleScale);
     this.starStreakPositions = new Float32Array(count * 6);
     this.starStreakSpeeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
@@ -283,24 +286,17 @@ export class StandaloneHyperspaceEngine {
     }
     this.starStreaks.geometry.attributes.position.needsUpdate = true;
 
-    this.composer.render();
+    if (this.usePostProcessing) {
+      this.composer.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   };
 
   public dispose(): void {
     this.disposed = true;
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.handleResize);
-    this.scene.traverse((obj) => {
-      if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
-        obj.geometry?.dispose();
-        if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-        else obj.material?.dispose();
-      }
-    });
-    this.composer.dispose();
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentElement === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
+    disposeThreeResources(this.scene, this.renderer, this.composer, this.container);
   }
 }

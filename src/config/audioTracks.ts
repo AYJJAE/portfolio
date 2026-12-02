@@ -1,5 +1,13 @@
 import type { AppRouteView } from './portals';
 
+/**
+ * Master toggle for background music & Spotify soundtrack playback.
+ * Set to `false` to disable all music playback, autoplay triggers, Spotify iframe loading,
+ * and audio preloading with zero CPU/memory/network overhead while keeping all soundtrack
+ * configurations preserved for instant re-enabling later.
+ */
+export const MUSIC_ENABLED = false;
+
 export interface PageAudioTrackConfig {
   id: AppRouteView;
   title: string;
@@ -56,6 +64,30 @@ export const AUDIO_TRACKS: Record<AppRouteView, PageAudioTrackConfig> = {
     spotifyUrl: 'https://open.spotify.com/track/6XZ5emkGiXmX3T77PhIKam',
     loop: true,
     baseGain: 0.54,
+  },
+  journey: {
+    id: 'journey',
+    title: 'The Temporal Continuum',
+    subtitle: 'Fourth-Dimensional Timeline (Reserved)',
+    src: null,
+    loop: true,
+    baseGain: 0.5,
+  },
+  competitions: {
+    id: 'competitions',
+    title: 'The Arena',
+    subtitle: 'Championship Score (Reserved)',
+    src: null,
+    loop: true,
+    baseGain: 0.52,
+  },
+  contact: {
+    id: 'contact',
+    title: 'The Communication Array',
+    subtitle: 'Deep-Space Observatory (Reserved)',
+    src: null,
+    loop: true,
+    baseGain: 0.46,
   },
   portfolio: {
     id: 'portfolio',

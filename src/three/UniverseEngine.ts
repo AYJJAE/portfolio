@@ -6,6 +6,11 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { MULTIVERSE_PORTALS, type PortalDefinition } from '../config/portals';
 import { createPortalInstance, type PortalInstance } from './PortalFactory';
 import {
+  AdaptiveFramePacer,
+  detectGpuQualityProfile,
+  disposeThreeResources,
+} from './gpuQuality';
+import {
   ACCRETION_FRAGMENT_SHADER,
   ACCRETION_VERTEX_SHADER,
   CinematicPostShader,
@@ -116,13 +121,9 @@ export class UniverseEngine {
   private isPaused = false;
   private frameCounter = 0;
 
-  // Rolling performance telemetry + adaptive DPR
-  private emaFrameMs = 8.33;
+  // Rolling performance telemetry + adaptive GPU quality pacer
+  private pacer: AdaptiveFramePacer;
   private currentDpr: number;
-  private maxDpr: number;
-  private minDpr = 0.75;
-  private highLoadFrames = 0;
-  private lowLoadFrames = 0;
   private isCoarsePointer: boolean;
   private baseFov = 56;
   private viewportW = 1280;
@@ -194,6 +195,23 @@ export class UniverseEngine {
   private vaultTunnelPlates: { mesh: THREE.Mesh; baseSpeed: number; baseZ: number }[] = [];
   private neuralTunnelGroup!: THREE.Group;
   private neuralTunnelItems: { mesh: THREE.Mesh; baseSpeed: number; baseZ: number; isChip: boolean }[] = [];
+  private arenaTunnelGroup!: THREE.Group;
+  private arenaTunnelItems: { mesh: THREE.Mesh; baseSpeed: number; baseZ: number }[] = [];
+  private contactTunnelGroup!: THREE.Group;
+  private contactTunnelItems: {
+    obj: THREE.Object3D;
+    mats: THREE.MeshBasicMaterial[];
+    baseSpeed: number;
+    baseZ: number;
+    isWave: boolean;
+  }[] = [];
+  private temporalTunnelGroup!: THREE.Group;
+  private temporalTunnelItems: {
+    mesh: THREE.Mesh;
+    baseSpeed: number;
+    baseZ: number;
+    isFrame: boolean;
+  }[] = [];
   private activeWarp: ActiveWarpState | null = null;
 
   // Zero-allocation scratch math objects
@@ -213,22 +231,20 @@ export class UniverseEngine {
   constructor(container: HTMLElement, callbacks: UniverseCallbacks = {}) {
     this.container = container;
     this.callbacks = callbacks;
-    this.isCoarsePointer =
-      typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+
+    const quality = detectGpuQualityProfile();
+    this.pacer = new AdaptiveFramePacer('UniverseEngine', quality);
+    this.isCoarsePointer = quality.isCoarsePointer;
+    this.currentDpr = this.pacer.currentDpr;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     this.viewportW = width;
     this.viewportH = height;
 
-    const deviceDpr = window.devicePixelRatio || 1;
-    this.maxDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.5 : 1.75);
-    this.currentDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.25 : 1.5);
-
     // 1. Renderer
     this.renderer = new THREE.WebGLRenderer({
-      antialias: false, // Post-processing EffectComposer manages smoothing cleanly at lower GPU cost
+      antialias: !quality.usePostProcessing,
       powerPreference: 'high-performance',
       alpha: false,
       stencil: false,
@@ -237,7 +253,7 @@ export class UniverseEngine {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(this.currentDpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = quality.usePostProcessing ? 1.12 : 1.24;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
@@ -268,20 +284,18 @@ export class UniverseEngine {
     this.cinematicPass = new ShaderPass(CinematicPostShader);
     this.composer.addPass(this.cinematicPass);
 
-    // 4. Precision 10-segment Camera Flight Spline (linear Z from +7 to -173 = 10 * 18 units).
-    // Stop k/10 lands at z = 7 - 18*k, framing Portal k (at z = -18*k - 8) at an exact 15-unit hero distance!
+    // 4. Precision 8-segment Camera Flight Spline (linear Z from +7 to -137 = 8 * 18 units).
+    // Stop k/8 lands at z = 7 - 18*k, framing Portal k (at z = -18*k - 8) at an exact 15-unit hero distance!
     this.cameraSpline = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 1.1, 7),      // 0/10: Origin Hero
-      new THREE.Vector3(-0.9, 0.55, -11),  // 1/10: 01 About Me (-26)
-      new THREE.Vector3(0.9, 0.45, -29),   // 2/10: 02 Playground (-44)
-      new THREE.Vector3(-0.9, 0.4, -47),   // 3/10: 03 Previous Achievements (-62)
-      new THREE.Vector3(0.9, 0.45, -65),   // 4/10: 04 Skills (-80)
-      new THREE.Vector3(-0.9, 0.55, -83),  // 5/10: 05 Journey (-98)
-      new THREE.Vector3(0.9, 0.4, -101),   // 6/10: 06 Competitions (-116)
-      new THREE.Vector3(-0.9, 0.45, -119), // 7/10: 07 Upcoming (-134)
-      new THREE.Vector3(0.85, 0.55, -137), // 8/10: 08 Connect (-152)
-      new THREE.Vector3(-0.85, 0.45, -155),// 9/10: 09 Informal (-170)
-      new THREE.Vector3(0.0, 0.35, -173),  // 10/10: Infinity Fold Breach (-184)
+      new THREE.Vector3(0.0, 1.1, 7),      // 0/8: Origin Hero
+      new THREE.Vector3(-0.9, 0.55, -11),  // 1/8: 01 About Me (-26)
+      new THREE.Vector3(0.9, 0.45, -29),   // 2/8: 02 Playground (-44)
+      new THREE.Vector3(-0.9, 0.4, -47),   // 3/8: 03 Previous Projects (-62)
+      new THREE.Vector3(0.9, 0.45, -65),   // 4/8: 04 Skills (-80)
+      new THREE.Vector3(-0.9, 0.55, -83),  // 5/8: 05 Journey (-98)
+      new THREE.Vector3(0.9, 0.4, -101),   // 6/8: 06 Competitions (-116)
+      new THREE.Vector3(-0.85, 0.55, -119),// 7/8: 07 Connect (-134)
+      new THREE.Vector3(0.0, 0.35, -137),  // 8/8: Infinity Fold Breach (-148)
     ]);
 
     // 5. Build Universe
@@ -318,7 +332,8 @@ export class UniverseEngine {
     // 7. Bind unified input & lifecycle events
     this.bindEvents();
 
-    // Expose live metrics handle for DevTools profiling
+    // Expose live metrics handle for DevTools & automated profiling
+    this.pacer.publishGlobalTelemetry(this.renderer);
     (window as unknown as { __AAARYA_UNIVERSE_METRICS__?: () => UniversePerformanceMetrics })
       .__AAARYA_UNIVERSE_METRICS__ = () => this.getPerformanceMetrics();
 
@@ -395,7 +410,7 @@ export class UniverseEngine {
   }
 
   private buildStarfield(): void {
-    const count = this.isCoarsePointer ? 5200 : 11000;
+    const count = Math.round(11000 * this.pacer.profile.particleScale);
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -478,7 +493,7 @@ export class UniverseEngine {
       },
     ];
 
-    const perGalaxy = this.isCoarsePointer ? 1200 : 2600;
+    const perGalaxy = Math.round(2600 * this.pacer.profile.particleScale);
 
     configs.forEach((cfg) => {
       const positions = new Float32Array(perGalaxy * 3);
@@ -680,7 +695,7 @@ export class UniverseEngine {
 
   private buildInfinityFoldRing(): void {
     this.infinityFoldGroup = new THREE.Group();
-    this.infinityFoldGroup.position.set(0, 0.35, -184);
+    this.infinityFoldGroup.position.set(0, 0.35, -148);
 
     const goldMat = new THREE.MeshBasicMaterial({
       color: '#fbbf24',
@@ -917,6 +932,197 @@ export class UniverseEngine {
     }
     this.wormholeRig.add(this.neuralTunnelGroup);
 
+    // 7. High-Energy Crimson Hexagonal Arena Tunnel (activated during Competitions warp!)
+    this.arenaTunnelGroup = new THREE.Group();
+    this.arenaTunnelGroup.visible = false;
+    const arenaHexGeo = new THREE.TorusGeometry(2.8, 0.055, 6, 6);
+    const barGeo = new THREE.BoxGeometry(0.12, 2.2, 0.12);
+
+    for (let i = 0; i < 12; i++) {
+      const z = -6 - i * 6.5;
+      const frame = new THREE.Mesh(
+        arenaHexGeo,
+        new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? '#ff1e3c' : '#e2e8f0',
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      frame.position.set(0, 0, z);
+      frame.rotation.z = (i * Math.PI) / 6;
+      this.arenaTunnelGroup.add(frame);
+      this.arenaTunnelItems.push({ mesh: frame, baseSpeed: 50 + (i % 3) * 9, baseZ: z });
+
+      // Geometric energy obstacle pylon orbiting perimeter
+      const ang = (i / 12) * Math.PI * 2;
+      const pylon = new THREE.Mesh(
+        barGeo,
+        new THREE.MeshBasicMaterial({
+          color: i % 3 === 0 ? '#ffffff' : '#ff2a47',
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      pylon.position.set(Math.cos(ang) * 2.55, Math.sin(ang) * 2.55, z - 2.6);
+      pylon.rotation.z = ang + Math.PI / 2;
+      this.arenaTunnelGroup.add(pylon);
+      this.arenaTunnelItems.push({ mesh: pylon, baseSpeed: 56 + (i % 4) * 8, baseZ: z - 2.6 });
+    }
+    this.wormholeRig.add(this.arenaTunnelGroup);
+
+    // 8. Expanding Radio Waves, Signal Beams & Satellite Formations (activated during Contact warp!)
+    this.contactTunnelGroup = new THREE.Group();
+    this.contactTunnelGroup.visible = false;
+    const radioRingGeo = new THREE.TorusGeometry(2.65, 0.036, 10, 48);
+    const satCoreGeo = new THREE.OctahedronGeometry(0.18, 0);
+    const satWingGeo = new THREE.BoxGeometry(0.95, 0.14, 0.03);
+    const beamGeo = new THREE.BoxGeometry(0.05, 0.05, 4.4);
+
+    for (let i = 0; i < 12; i++) {
+      const z = -6 - i * 6.5;
+      // Expanding concentric radio wave pulse ring
+      const waveMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? '#10b981' : '#fef3c7',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const waveRing = new THREE.Mesh(radioRingGeo, waveMat);
+      waveRing.position.set(0, 0, z);
+      this.contactTunnelGroup.add(waveRing);
+      this.contactTunnelItems.push({
+        obj: waveRing,
+        mats: [waveMat],
+        baseSpeed: 42 + (i % 3) * 8,
+        baseZ: z,
+        isWave: true,
+      });
+
+      // Orbiting silver relay satellite + emerald transmission beam
+      const satGroup = new THREE.Group();
+      const ang = (i / 12) * Math.PI * 2 + 0.4;
+      const rad = 2.35 + (i % 3) * 0.42;
+      satGroup.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad, z - 2.8);
+      satGroup.rotation.z = ang + Math.PI / 2;
+
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: '#fef3c7',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const wingMat = new THREE.MeshBasicMaterial({
+        color: '#cbd5e1',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: '#34d399',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const coreMesh = new THREE.Mesh(satCoreGeo, coreMat);
+      const wingMesh = new THREE.Mesh(satWingGeo, wingMat);
+      const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+      beamMesh.position.z = -2.2;
+      satGroup.add(coreMesh, wingMesh, beamMesh);
+      this.contactTunnelGroup.add(satGroup);
+      this.contactTunnelItems.push({
+        obj: satGroup,
+        mats: [coreMat, wingMat, beamMat],
+        baseSpeed: 48 + (i % 4) * 7,
+        baseZ: z - 2.8,
+        isWave: false,
+      });
+    }
+    this.wormholeRig.add(this.contactTunnelGroup);
+
+    // 9. Space-Folding Tesseract & Milestone Glimpse Tunnel (activated during Journey warp!)
+    this.temporalTunnelGroup = new THREE.Group();
+    this.temporalTunnelGroup.visible = false;
+    const tesseractFrameGeo = new THREE.TorusGeometry(2.95, 0.044, 6, 4);
+    const milestoneTags = ['2014', '2022', '2025', 'NOW'];
+
+    for (let i = 0; i < 12; i++) {
+      const z = -6 - i * 6.4;
+      const foldMat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? '#f8fafc' : i % 2 === 0 ? '#8b5cf6' : '#f59e0b',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const foldFrame = new THREE.Mesh(tesseractFrameGeo, foldMat);
+      foldFrame.position.set(0, 0, z);
+      foldFrame.rotation.z = (i * Math.PI) / 4;
+      this.temporalTunnelGroup.add(foldFrame);
+      this.temporalTunnelItems.push({
+        mesh: foldFrame,
+        baseSpeed: 44 + (i % 3) * 8,
+        baseZ: z,
+        isFrame: true,
+      });
+
+      // Alternating real photo flashes & milestone year glimpses folding past the camera
+      const ang = (i / 12) * Math.PI * 2 + 0.5;
+      const rad = 1.95 + (i % 3) * 0.44;
+      let glimpseTex: THREE.Texture;
+      if (i % 3 === 0) {
+        glimpseTex = i % 2 === 0 ? texA : texB;
+      } else {
+        const yCanvas = document.createElement('canvas');
+        yCanvas.width = 256;
+        yCanvas.height = 128;
+        const yCtx = yCanvas.getContext('2d');
+        if (yCtx) {
+          yCtx.fillStyle = 'rgba(12, 4, 28, 0.72)';
+          yCtx.fillRect(8, 8, 240, 112);
+          yCtx.strokeStyle = i % 2 === 0 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(139, 92, 246, 0.9)';
+          yCtx.lineWidth = 3;
+          yCtx.strokeRect(8, 8, 240, 112);
+          yCtx.fillStyle = '#f8fafc';
+          yCtx.font = '700 44px monospace';
+          yCtx.textAlign = 'center';
+          yCtx.textBaseline = 'middle';
+          yCtx.fillText(milestoneTags[i % milestoneTags.length], 128, 66);
+        }
+        glimpseTex = new THREE.CanvasTexture(yCanvas);
+        glimpseTex.colorSpace = THREE.SRGBColorSpace;
+      }
+
+      const glimpseMat = new THREE.MeshBasicMaterial({
+        map: glimpseTex,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const glimpseMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(i % 3 === 0 ? 1.32 : 1.55, i % 3 === 0 ? 1.32 : 0.78),
+        glimpseMat
+      );
+      glimpseMesh.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad, z - 2.6);
+      glimpseMesh.rotation.set((i % 2 === 0 ? 1 : -1) * 0.16, Math.cos(ang) * -0.28, ang * 0.12);
+      this.temporalTunnelGroup.add(glimpseMesh);
+      this.temporalTunnelItems.push({
+        mesh: glimpseMesh,
+        baseSpeed: 38 + (i % 4) * 7,
+        baseZ: z - 2.6,
+        isFrame: false,
+      });
+    }
+    this.wormholeRig.add(this.temporalTunnelGroup);
+
     this.camera.add(this.wormholeRig);
   }
 
@@ -926,9 +1132,9 @@ export class UniverseEngine {
     window.visualViewport?.addEventListener('resize', this.handleResize, { passive: true });
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
-    // Unified Pointer Events for mouse, touch, and stylus
+    // Canvas-scoped pointerdown prevents UI buttons/drawers/scrollables from causing camera jitter!
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
-    window.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
     window.addEventListener('pointerup', this.handlePointerUp, { passive: true });
     window.addEventListener('pointercancel', this.handlePointerReset, { passive: true });
     document.addEventListener('pointerleave', this.handlePointerReset, { passive: true });
@@ -947,11 +1153,9 @@ export class UniverseEngine {
 
     this.viewportW = width;
     this.viewportH = height;
-    this.isCoarsePointer =
-      window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-    const deviceDpr = window.devicePixelRatio || 1;
-    this.maxDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.5 : 1.75);
-    this.currentDpr = Math.min(this.currentDpr, this.maxDpr);
+    const nextProfile = detectGpuQualityProfile();
+    this.isCoarsePointer = nextProfile.isCoarsePointer;
+    this.currentDpr = Math.min(this.currentDpr, nextProfile.maxDpr);
 
     this.baseFov = this.computeResponsiveFov(width, height);
     this.camera.aspect = width / height;
@@ -1034,7 +1238,7 @@ export class UniverseEngine {
 
     // Single tap on a 3D portal on touchscreen devices (no hover required!)
     if (e.pointerId === this.activeTouchId) {
-      const wasTap = this.touchMaxDist < 12 && e.target === this.renderer.domElement;
+      const wasTap = this.touchMaxDist < 16 && e.target === this.renderer.domElement;
       this.activeTouchId = null;
       this.touchGesture = 'undecided';
       // Gently spring touch look back to neutral
@@ -1105,13 +1309,14 @@ export class UniverseEngine {
   }
 
   public getPerformanceMetrics(): UniversePerformanceMetrics {
+    const snap = this.pacer.getSnapshot(this.renderer);
     return {
-      fps: Math.round(1000 / Math.max(1, this.emaFrameMs)),
-      frameTimeMs: Number(this.emaFrameMs.toFixed(2)),
-      dpr: Number(this.currentDpr.toFixed(2)),
-      drawCalls: this.renderer.info.render.calls,
-      geometries: this.renderer.info.memory.geometries,
-      textures: this.renderer.info.memory.textures,
+      fps: snap.fps,
+      frameTimeMs: snap.frameTimeMs,
+      dpr: snap.dpr,
+      drawCalls: snap.drawCalls,
+      geometries: snap.geometries,
+      textures: snap.textures,
     };
   }
 
@@ -1151,9 +1356,15 @@ export class UniverseEngine {
     const isAboutWarp = portal.def.id === 'about';
     const isVaultWarp = portal.def.targetView === 'achievements';
     const isNeuralWarp = portal.def.targetView === 'skills';
+    const isArenaWarp = portal.def.targetView === 'competitions';
+    const isContactWarp = portal.def.targetView === 'contact';
+    const isTemporalWarp = portal.def.targetView === 'journey';
     this.memoryFlashGroup.visible = isAboutWarp;
     this.vaultTunnelGroup.visible = isVaultWarp;
     this.neuralTunnelGroup.visible = isNeuralWarp;
+    this.arenaTunnelGroup.visible = isArenaWarp;
+    this.contactTunnelGroup.visible = isContactWarp;
+    this.temporalTunnelGroup.visible = isTemporalWarp;
 
     if (isAboutWarp) {
       for (let i = 0; i < this.memoryFlashItems.length; i++) {
@@ -1171,6 +1382,28 @@ export class UniverseEngine {
       for (let i = 0; i < this.neuralTunnelItems.length; i++) {
         this.neuralTunnelItems[i].mesh.position.z = this.neuralTunnelItems[i].baseZ;
         (this.neuralTunnelItems[i].mesh.material as THREE.MeshBasicMaterial).opacity = 0;
+      }
+    }
+    if (isArenaWarp) {
+      for (let i = 0; i < this.arenaTunnelItems.length; i++) {
+        this.arenaTunnelItems[i].mesh.position.z = this.arenaTunnelItems[i].baseZ;
+        (this.arenaTunnelItems[i].mesh.material as THREE.MeshBasicMaterial).opacity = 0;
+      }
+    }
+    if (isContactWarp) {
+      for (let i = 0; i < this.contactTunnelItems.length; i++) {
+        const item = this.contactTunnelItems[i];
+        item.obj.position.z = item.baseZ;
+        item.obj.scale.setScalar(1);
+        for (let m = 0; m < item.mats.length; m++) {
+          item.mats[m].opacity = 0;
+        }
+      }
+    }
+    if (isTemporalWarp) {
+      for (let i = 0; i < this.temporalTunnelItems.length; i++) {
+        this.temporalTunnelItems[i].mesh.position.z = this.temporalTunnelItems[i].baseZ;
+        (this.temporalTunnelItems[i].mesh.material as THREE.MeshBasicMaterial).opacity = 0;
       }
     }
     this.renderer.domElement.style.cursor = 'default';
@@ -1425,6 +1658,60 @@ export class UniverseEngine {
       }
     }
 
+    // High-energy crimson hexagonal obstacle frames during Competitions Arena warp
+    if (this.arenaTunnelGroup.visible) {
+      for (let i = 0; i < this.arenaTunnelItems.length; i++) {
+        const item = this.arenaTunnelItems[i];
+        item.mesh.position.z += dt * item.baseSpeed * (0.95 + warpIntensity * 2.5);
+        item.mesh.rotation.z += dt * (i % 2 === 0 ? 1.85 : -1.85) * (1 + warpIntensity);
+        if (item.mesh.position.z > 2) {
+          item.mesh.position.z -= 78;
+        }
+        (item.mesh.material as THREE.MeshBasicMaterial).opacity = warpIntensity * 0.78;
+      }
+    }
+
+    // Expanding radio waves, signal beams & orbiting satellites during Contact Array warp
+    if (this.contactTunnelGroup.visible) {
+      for (let i = 0; i < this.contactTunnelItems.length; i++) {
+        const item = this.contactTunnelItems[i];
+        item.obj.position.z += dt * item.baseSpeed * (0.85 + warpIntensity * 2.15);
+        if (item.isWave) {
+          const depthFactor = THREE.MathUtils.clamp((item.obj.position.z + 78) / 80, 0.25, 1.85);
+          item.obj.scale.setScalar(0.65 + depthFactor * 0.95);
+          item.obj.rotation.z += dt * (i % 2 === 0 ? 0.6 : -0.6);
+        } else {
+          item.obj.rotation.z += dt * 0.9 * (1 + warpIntensity);
+        }
+        if (item.obj.position.z > 2) {
+          item.obj.position.z -= 78;
+        }
+        const op = warpIntensity * (item.isWave ? 0.72 : 0.85);
+        for (let m = 0; m < item.mats.length; m++) {
+          item.mats[m].opacity = op;
+        }
+      }
+    }
+
+    // Space-folding tesseract frames & brief milestone/photo glimpses during Journey warp
+    if (this.temporalTunnelGroup.visible) {
+      for (let i = 0; i < this.temporalTunnelItems.length; i++) {
+        const item = this.temporalTunnelItems[i];
+        item.mesh.position.z += dt * item.baseSpeed * (0.82 + warpIntensity * 2.1);
+        if (item.isFrame) {
+          item.mesh.rotation.z += dt * (i % 2 === 0 ? 1.55 : -1.55) * (1 + warpIntensity);
+          item.mesh.rotation.x = Math.sin(elapsed * 2.2 + i) * 0.28 * warpIntensity;
+        } else {
+          item.mesh.rotation.y += dt * (i % 2 === 0 ? 0.55 : -0.55);
+        }
+        if (item.mesh.position.z > 2) {
+          item.mesh.position.z -= 78;
+        }
+        (item.mesh.material as THREE.MeshBasicMaterial).opacity =
+          warpIntensity * (item.isFrame ? 0.72 : 0.84);
+      }
+    }
+
     this.bloomPass.strength = (this.isCoarsePointer ? 0.42 : 0.6) + warpIntensity * 0.9;
     this.cinematicPass.uniforms.uChromatic.value = 0.001 + warpIntensity * 0.0135;
     this.cinematicPass.uniforms.uWarpFlash.value = flash;
@@ -1436,6 +1723,9 @@ export class UniverseEngine {
       this.memoryFlashGroup.visible = false;
       this.vaultTunnelGroup.visible = false;
       this.neuralTunnelGroup.visible = false;
+      this.arenaTunnelGroup.visible = false;
+      this.contactTunnelGroup.visible = false;
+      this.temporalTunnelGroup.visible = false;
       this.wormholeUniforms.uWarpIntensity.value = 0;
       this.starUniforms.uWarp.value = 0;
       this.bloomPass.strength = this.isCoarsePointer ? 0.38 : 0.56;
@@ -1552,34 +1842,6 @@ export class UniverseEngine {
     this.callbacks.onFrame?.(this.scrollCurrent, this.projectedBuffer);
   }
 
-  /**
-   * Adaptive pixel-ratio scaling protecting stable frame pacing across 120Hz
-   * desktop displays and thermal-constrained mobile/tablet GPUs.
-   */
-  private updateAdaptiveDpr(rawMs: number): void {
-    this.emaFrameMs = this.emaFrameMs * 0.92 + rawMs * 0.08;
-    const highThreshold = this.isCoarsePointer ? 19.5 : 13.5;
-    const lowThreshold = this.isCoarsePointer ? 11.5 : 7.5;
-
-    if (this.emaFrameMs > highThreshold && this.currentDpr > this.minDpr) {
-      this.highLoadFrames++;
-      this.lowLoadFrames = 0;
-      if (this.highLoadFrames > 45) {
-        this.highLoadFrames = 0;
-        this.setDynamicDpr(Math.max(this.minDpr, this.currentDpr - 0.15));
-      }
-    } else if (this.emaFrameMs < lowThreshold && this.currentDpr < this.maxDpr) {
-      this.lowLoadFrames++;
-      this.highLoadFrames = 0;
-      if (this.lowLoadFrames > 140) {
-        this.lowLoadFrames = 0;
-        this.setDynamicDpr(Math.min(this.maxDpr, this.currentDpr + 0.1));
-      }
-    } else {
-      this.highLoadFrames = Math.max(0, this.highLoadFrames - 1);
-    }
-  }
-
   private setDynamicDpr(nextDpr: number): void {
     this.currentDpr = nextDpr;
     this.renderer.setPixelRatio(this.currentDpr);
@@ -1605,9 +1867,7 @@ export class UniverseEngine {
       const dt = Math.min(Math.max(rawMs / 1000, 0.001), 0.05);
       const elapsed = (nowMs - this.startTimeMs) / 1000;
 
-      if (this.frameCounter > 20) {
-        this.updateAdaptiveDpr(Math.min(rawMs, 60));
-      }
+      this.pacer.sample(rawMs, (nextDpr) => this.setDynamicDpr(nextDpr));
 
       // Uniforms
       this.nebulaUniforms.uTime.value = elapsed;
@@ -1630,7 +1890,11 @@ export class UniverseEngine {
       }
 
       this.updatePortalsAndProject(dt, elapsed);
-      this.composer.render();
+      if (this.pacer.postProcessingEnabled) {
+        this.composer.render();
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
     };
 
     this.rafId = requestAnimationFrame(tick);
@@ -1647,28 +1911,13 @@ export class UniverseEngine {
     window.removeEventListener('orientationchange', this.handleResize);
     window.visualViewport?.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     window.removeEventListener('pointermove', this.handlePointerMove);
-    window.removeEventListener('pointerdown', this.handlePointerDown);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerReset);
     document.removeEventListener('pointerleave', this.handlePointerReset);
     window.removeEventListener('blur', this.handlePointerReset);
 
-    this.scene.traverse((obj) => {
-      if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.LineSegments) {
-        obj.geometry?.dispose();
-        if (Array.isArray(obj.material)) {
-          obj.material.forEach((m) => m.dispose());
-        } else {
-          obj.material?.dispose();
-        }
-      }
-    });
-
-    this.composer.dispose();
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentElement === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
+    disposeThreeResources(this.scene, this.renderer, this.composer, this.container);
   }
 }

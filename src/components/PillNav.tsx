@@ -110,7 +110,7 @@ export const PillNav: React.FC<PillNavProps> = ({
     window.addEventListener('resize', onResize);
 
     if (document.fonts?.ready) {
-      document.fonts.ready.then(layout).catch(() => {});
+      document.fonts.ready.then(layout).catch(() => { });
     }
 
     const menu = mobileMenuRef.current;
@@ -291,7 +291,7 @@ export const PillNav: React.FC<PillNavProps> = ({
   return (
     <div className={`pill-nav-container ${className}`} style={cssVars}>
       <a
-        href="#home"
+        href="/"
         aria-label="Home"
         onClick={handleLogoClick}
         onMouseEnter={handleLogoEnter}
@@ -306,16 +306,16 @@ export const PillNav: React.FC<PillNavProps> = ({
           ref={logoImgRef}
           className="pill-nav-logo-img"
         />
-        {activeHref === '#home' && (
-          <span className="pill-nav-active-dot" aria-hidden="true" />
-        )}
+          {(activeHref === '/' || activeHref === '/professional') && (
+            <span className="pill-nav-active-dot" aria-hidden="true" />
+          )}
       </a>
 
       <div ref={navItemsRef} className="pill-nav-items-wrapper">
         <ul role="menubar" className="pill-nav-list">
           {items.map((item, i) => {
             const isActive = activeHref === item.href;
-            const isInformal = item.href === '#informal';
+            const isInformal = item.href === '/informal';
 
             const PillContent = (
               <>

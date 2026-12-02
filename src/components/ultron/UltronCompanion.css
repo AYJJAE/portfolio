@@ -1,0 +1,737 @@
+/* ==========================================================================
+   PHASE 05 — ULTRON: THE INTELLIGENCE BEHIND THE MULTIVERSE
+   Crimson neural core, holographic scanline terminal, zero mobile overlap,
+   44px touch targets, and iOS safe-area awareness.
+   ========================================================================== */
+
+/* Subtle crimson environmental distortion when Ultron activates */
+.ultron-env-distortion {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 88%, rgba(255, 30, 60, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 88% 12%, rgba(185, 28, 28, 0.08) 0%, transparent 44%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 30, 60, 0.018) 0px,
+      rgba(255, 30, 60, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  box-shadow: inset 0 0 90px rgba(255, 20, 50, 0.14);
+}
+
+/* Minimized Floating Dock (Bottom-Left, safe-area aware) */
+.ultron-dock {
+  position: fixed;
+  bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  left: calc(clamp(0.75rem, 2.2vw, 1.85rem) + env(safe-area-inset-left, 0px));
+  z-index: 94;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.ultron-dock > * {
+  pointer-events: auto;
+}
+
+.ultron-whisper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  max-width: min(310px, calc(100vw - 2rem));
+  padding: 0.65rem 0.88rem;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(14, 4, 9, 0.88);
+  border: 1px solid rgba(255, 30, 60, 0.45);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 22px rgba(255, 30, 60, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ultron-whisper-tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #ff2a47;
+}
+
+.ultron-whisper-text {
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: #f1f5f9;
+}
+
+/* Minimized Crimson Presence Orb Trigger (>= 48px touch target) */
+.ultron-orb-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 48px;
+  padding: 0.34rem 0.92rem 0.34rem 0.42rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(16, 5, 10, 0.88), rgba(8, 6, 14, 0.92));
+  border: 1px solid rgba(255, 30, 60, 0.46);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 30, 60, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ultron-orb-trigger:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 65, 92, 0.85);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 32px rgba(255, 30, 60, 0.38);
+}
+
+.ultron-orb-shell {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ultron-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 42, 71, 0.75);
+  animation: ultronSpin 12s linear infinite;
+}
+
+.ultron-orb-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #ffd1d8 0%, #ff1e3c 48%, #5b0614 100%);
+  box-shadow: 0 0 14px #ff1e3c, 0 0 26px rgba(255, 30, 60, 0.65);
+  animation: ultronBreathe 2.6s ease-in-out infinite;
+}
+
+.ultron-orb-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.12;
+}
+
+.ultron-orb-name {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+}
+
+.ultron-orb-sub {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.16em;
+  color: #ff4d6d;
+}
+
+/* ==========================================================================
+   EXPANDED CINEMATIC HOLOGRAPHIC CONSOLE
+   ========================================================================== */
+.ultron-console {
+  position: fixed;
+  bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  left: calc(clamp(0.75rem, 2.2vw, 1.85rem) + env(safe-area-inset-left, 0px));
+  z-index: 95;
+  width: min(420px, calc(100vw - 1.5rem));
+  height: min(620px, calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: linear-gradient(168deg, rgba(14, 5, 10, 0.94) 0%, rgba(6, 7, 14, 0.96) 100%);
+  border: 1px solid rgba(255, 30, 60, 0.44);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.84),
+    0 0 42px rgba(255, 30, 60, 0.18),
+    inset 0 1px 0 rgba(255, 120, 140, 0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+}
+
+.ultron-console.is-thinking,
+.ultron-console.is-navigating {
+  border-color: rgba(255, 42, 71, 0.8);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.86),
+    0 0 56px rgba(255, 30, 60, 0.34);
+}
+
+.ultron-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 30, 60, 0.22);
+  background: rgba(24, 6, 12, 0.6);
+  flex-shrink: 0;
+}
+
+.ultron-id {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.ultron-status-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff1e3c;
+  box-shadow: 0 0 12px #ff1e3c;
+  flex-shrink: 0;
+  animation: ultronBreathe 1.8s ease-in-out infinite;
+}
+
+.ultron-title {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+.ultron-sector-tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  color: #ff6b81;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ultron-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ultron-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.18s ease;
+}
+
+.ultron-icon-btn:hover,
+.ultron-icon-btn.is-active {
+  border-color: rgba(255, 42, 71, 0.65);
+  background: rgba(255, 30, 60, 0.18);
+  color: #ffffff;
+}
+
+/* Animated Core Viewport */
+.ultron-core-stage {
+  position: relative;
+  height: 132px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 30, 60, 0.18) 0%, rgba(10, 4, 8, 0.92) 72%);
+  border-bottom: 1px solid rgba(255, 30, 60, 0.18);
+  overflow: hidden;
+}
+
+.ultron-core-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 40, 70, 0.04) 0px,
+    rgba(255, 40, 70, 0.04) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+.ultron-webgl-host {
+  width: 100%;
+  height: 100%;
+}
+
+/* Lightweight CSS Hologram Core (Mobile / Tablet / Reduced-Motion Fallback — Zero extra WebGL context!) */
+.ultron-lite-core {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ultron-lite-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ultron-lite-ring.r1 {
+  inset: 0;
+  border: 1.5px solid rgba(255, 30, 60, 0.7);
+  border-top-color: transparent;
+  animation: ultronSpin 7s linear infinite;
+}
+
+.ultron-lite-ring.r2 {
+  inset: 10px;
+  border: 1px dashed rgba(226, 232, 240, 0.55);
+  animation: ultronSpinReverse 11s linear infinite;
+}
+
+.ultron-lite-ring.r3 {
+  inset: 19px;
+  border: 1.5px solid rgba(255, 77, 109, 0.6);
+  border-bottom-color: transparent;
+  animation: ultronSpin 4.5s linear infinite;
+}
+
+.ultron-lite-nucleus {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #ffe4e8 0%, #ff1e3c 50%, #4c0512 100%);
+  box-shadow: 0 0 22px #ff1e3c, 0 0 42px rgba(255, 30, 60, 0.55);
+  animation: ultronBreathe 2.2s ease-in-out infinite;
+}
+
+.ultron-lite-core.is-thinking .ultron-lite-ring.r1,
+.ultron-lite-core.is-navigating .ultron-lite-ring.r1 {
+  animation-duration: 1.8s;
+}
+
+.ultron-lite-core.is-speaking .ultron-lite-nucleus {
+  animation-duration: 0.45s;
+}
+
+/* Quick Nav Overlay inside Core Stage */
+.ultron-nav-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 0.65rem 0.8rem;
+  background: rgba(11, 4, 8, 0.94);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.ultron-nav-label {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ff6b81;
+}
+
+.ultron-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.ultron-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 32px;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(255, 30, 60, 0.12);
+  border: 1px solid rgba(255, 30, 60, 0.36);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.18s ease;
+}
+
+.ultron-nav-btn:hover {
+  background: rgba(255, 30, 60, 0.28);
+  border-color: #ff4d6d;
+}
+
+/* Conversation Feed */
+.ultron-feed {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.ultron-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  max-width: 92%;
+}
+
+.ultron-msg.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.ultron-msg.is-assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.ultron-msg-sender {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ff4d6d;
+}
+
+.ultron-msg.is-user .ultron-msg-sender {
+  color: #94a3b8;
+}
+
+.ultron-msg-body {
+  padding: 0.62rem 0.82rem;
+  border-radius: 13px;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: #f1f5f9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ultron-msg.is-assistant .ultron-msg-body {
+  background: rgba(28, 8, 15, 0.74);
+  border: 1px solid rgba(255, 30, 60, 0.28);
+  border-top-left-radius: 4px;
+}
+
+.ultron-msg.is-user .ultron-msg-body {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-top-right-radius: 4px;
+}
+
+.ultron-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  margin-top: 0.15rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255, 30, 60, 0.2);
+  border: 1px solid rgba(255, 65, 92, 0.65);
+  color: #ffd1d8;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ultron-thinking-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.62rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(28, 8, 15, 0.74);
+  border: 1px solid rgba(255, 30, 60, 0.28);
+}
+
+.ultron-thinking-bars span {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: #ff2a47;
+  animation: ultronBarPulse 0.85s ease-in-out infinite;
+}
+
+.ultron-thinking-bars span:nth-child(2) { animation-delay: 0.14s; }
+.ultron-thinking-bars span:nth-child(3) { animation-delay: 0.28s; }
+.ultron-thinking-bars span:nth-child(4) { animation-delay: 0.42s; }
+
+.ultron-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: #ff2a47;
+  animation: ultronBlink 0.7s step-end infinite;
+}
+
+/* Suggested Prompts Strip */
+.ultron-suggestions {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.48rem 0.78rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid rgba(255, 30, 60, 0.14);
+  flex-shrink: 0;
+}
+
+.ultron-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.ultron-suggest-chip {
+  padding: 0.32rem 0.64rem;
+  border-radius: 999px;
+  background: rgba(255, 30, 60, 0.08);
+  border: 1px solid rgba(255, 30, 60, 0.28);
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.18s ease;
+}
+
+.ultron-suggest-chip:hover:not(:disabled) {
+  background: rgba(255, 30, 60, 0.24);
+  border-color: #ff4d6d;
+  color: #ffffff;
+}
+
+/* Input Bar */
+.ultron-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.62rem 0.75rem;
+  border-top: 1px solid rgba(255, 30, 60, 0.24);
+  background: rgba(12, 4, 8, 0.85);
+  flex-shrink: 0;
+}
+
+.ultron-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.48rem 0.78rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 30, 60, 0.28);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.ultron-input:focus {
+  border-color: #ff2a47;
+  box-shadow: 0 0 0 2px rgba(255, 30, 60, 0.18);
+}
+
+.ultron-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.25rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 42, 71, 0.28);
+  background: rgba(255, 30, 60, 0.1);
+  color: #ff6b81;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ultron-replay-btn:hover {
+  background: rgba(255, 30, 60, 0.28);
+  color: #ffffff;
+}
+
+.ultron-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 30, 60, 0.12);
+  border: 1px solid rgba(255, 42, 71, 0.4);
+  color: #ff6b81;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.ultron-voice-btn:hover:not(:disabled) {
+  background: rgba(255, 30, 60, 0.26);
+  color: #ffffff;
+}
+
+.ultron-voice-btn.is-listening {
+  background: #ff1e3c;
+  border-color: #ffd1d8;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(255, 30, 60, 0.78);
+  animation: ultronBreathe 0.9s ease-in-out infinite;
+}
+
+.ultron-voice-btn:disabled {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(148, 163, 184, 0.16);
+  color: rgba(148, 163, 184, 0.38);
+  cursor: not-allowed;
+}
+
+.ultron-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff1e3c 0%, #b91c1c 100%);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.ultron-send-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.ultron-send-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* Animations */
+@keyframes ultronSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ultronSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes ultronBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes ultronBarPulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.45; }
+  50% { transform: scaleY(1.25); opacity: 1; }
+}
+
+@keyframes ultronBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ultron-orb-ring,
+  .ultron-orb-core,
+  .ultron-status-led,
+  .ultron-lite-ring,
+  .ultron-lite-nucleus,
+  .ultron-thinking-bars span {
+    animation: none !important;
+  }
+}
+
+/* Mobile & Tablet Responsive Layout (44px Touch Targets + Non-Blocking Geometry) */
+@media (max-width: 820px) {
+  .ultron-dock {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    left: calc(0.65rem + env(safe-area-inset-left, 0px));
+  }
+
+  .ultron-orb-trigger {
+    min-height: 44px;
+    padding: 0.25rem 0.72rem 0.25rem 0.34rem;
+  }
+
+  .ultron-console {
+    left: calc(0.55rem + env(safe-area-inset-left, 0px));
+    right: calc(0.55rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(74dvh, calc(100dvh - 4.4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    border-radius: 18px;
+  }
+
+  .ultron-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ultron-core-stage {
+    height: 102px;
+  }
+
+  .ultron-lite-core {
+    width: 72px;
+    height: 72px;
+  }
+
+  .ultron-msg-body {
+    font-size: 0.76rem;
+  }
+
+  .ultron-input {
+    min-height: 44px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus! */
+  }
+
+  .ultron-send-btn,
+  .ultron-voice-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

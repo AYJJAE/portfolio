@@ -5,7 +5,6 @@ import {
   ArrowUp,
   ArrowRight,
   FileText,
-  ExternalLink,
 } from 'lucide-react';
 import { portfolioData } from '../config/portfolio';
 
@@ -21,17 +20,22 @@ import { TextType } from '../components/TextType';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import { ProfileCard } from '../components/ProfileCard';
 import { CompetitionTable } from '../components/CompetitionTable';
+import { pushCleanPath } from '../utils/router';
 
 const NAV_ITEMS = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Certifications', href: '#certifications' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Journey', href: '#experience' },
-  { label: 'Competitions', href: '#competitions' },
-  { label: 'Upcoming', href: '#upcoming' },
-  { label: 'Connect', href: '#contact' },
+  { label: 'About', href: '/professional/about' },
+  { label: 'Skills', href: '/professional/skills' },
+  { label: 'Certifications', href: '/professional/certifications' },
+  { label: 'Projects', href: '/professional/projects' },
+  { label: 'Journey', href: '/professional/experience' },
+  { label: 'Competitions', href: '/professional/competitions' },
+  { label: 'Connect', href: '/professional/contact' },
 ];
+
+function sectionToCleanHref(sectionId?: string): string {
+  if (!sectionId || sectionId === 'home') return '/professional';
+  return `/professional/${sectionId}`;
+}
 
 interface PortfolioViewProps {
   initialSectionId?: string;
@@ -47,10 +51,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   onReturnToUniverse,
 }) => {
   const [activeHref, setActiveHref] = useState(
-    initialSectionId ? `#${initialSectionId}` : '#about'
+    sectionToCleanHref(initialSectionId)
   );
 
-  // Scroll to target section cleanly upon arriving through a multiverse portal
+  // Scroll to target section cleanly upon arriving through a multiverse portal or Back/Forward
   useEffect(() => {
     if (!initialSectionId) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -68,7 +72,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
           top: Math.max(0, elementPosition - offset),
           behavior: 'instant',
         });
-        setActiveHref(`#${initialSectionId}`);
+        setActiveHref(sectionToCleanHref(initialSectionId));
       }
     };
 
@@ -87,7 +91,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          setActiveHref('#' + entry.target.id);
+          setActiveHref(sectionToCleanHref(entry.target.id));
         }
       });
     };
@@ -102,7 +106,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       'projects',
       'experience',
       'competitions',
-      'upcoming',
       'contact',
     ];
     sections.forEach((id) => {
@@ -115,7 +118,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   const filteredProjects = portfolioData.projects;
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = (id: string, updateHistory = true) => {
     const element = document.getElementById(id);
     if (element) {
       const offset = 90;
@@ -128,6 +131,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         top: offsetPosition,
         behavior: 'smooth',
       });
+      const nextHref = sectionToCleanHref(id);
+      setActiveHref(nextHref);
+      if (updateHistory) {
+        pushCleanPath(nextHref);
+      }
     }
   };
 
@@ -146,6 +154,16 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         pillColor="rgba(255, 255, 255, 0.05)"
         hoveredPillTextColor="#06b6d4"
         pillTextColor="#9ca3af"
+        onItemClick={(item, e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+            return;
+          }
+          if (item.href.startsWith('/professional/')) {
+            e.preventDefault();
+            const id = item.href.slice('/professional/'.length);
+            scrollToSection(id, true);
+          }
+        }}
         onLogoClick={() => {
           onReturnToUniverse();
         }}
@@ -399,178 +417,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
           </div>
 
           <CompetitionTable />
-        </div>
-      </section>
-
-      {/* 5.5 UPCOMING SECTION */}
-      <section id="upcoming" className="section border border-white-02 bg-cyber-30">
-        <div className="container">
-          <div className="text-center max-w-5xl mx-auto">
-            <h2 className="text-3xl sm-text-4xl font-bold mt-2 mb-4 font-heading">
-              Upcoming
-            </h2>
-
-            <div className="grid grid-cols-1 md-grid-cols-2 gap-8 mt-10">
-              {/* CARD 1: HORIZON LABS */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 0.6 }}
-                className="glass p-8 rounded-3xl border border-white-05 bg-cyber-30 text-left shadow-2xl relative overflow-hidden group flex flex-col justify-between"
-              >
-                {/* Background accent glow */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-glow rounded-full blur-80 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-glow rounded-full blur-80 pointer-events-none" />
-
-                <div className="flex flex-col gap-5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">
-                        Research Initiative
-                      </span>
-                      <h3 className="text-2xl sm-text-3xl font-extrabold font-heading text-white tracking-tight mt-1 mb-2">
-                        HORIZON LABS
-                      </h3>
-                      <p className="text-xs font-mono text-cyan-muted font-medium italic">
-                        Where Curiosity Meets Discovery.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-4 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    <p>
-                      Horizon Labs is an independent research initiative dedicated to exploring emerging technologies, scientific advancements, and future innovations across domains such as space technology, artificial intelligence, electronics, cybersecurity, sustainability, and advanced engineering. The initiative serves as a platform for conducting in-depth research, collaborating with like-minded innovators and researchers, and publishing high-quality technical papers, articles, and findings.
-                    </p>
-                    <p>
-                      Driven by curiosity and a commitment to innovation, Horizon Labs aims to bridge the gap between academic research and real-world applications. Through interdisciplinary collaboration, knowledge sharing, and continuous exploration, the initiative seeks to contribute meaningful insights and solutions to some of the most exciting technological challenges of our time.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="border-t border-white-05 pt-5 mt-6 flex flex-col gap-4">
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3 font-heading">
-                      Focus Areas
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        'Space Tech',
-                        'Artificial Intelligence',
-                        'Electronics & VLSI',
-                        'Cybersecurity',
-                        'Sustainability',
-                        'Scientific Research',
-                      ].map((area) => (
-                        <span
-                          key={area}
-                          className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white-03 text-text-secondary border border-white-04"
-                        >
-                          {area}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center pt-2 border-t border-white-02">
-                    <span className="text-[10px] font-mono text-text-muted">
-                      Status: Conceptual Research
-                    </span>
-                    <span className="text-xs font-semibold text-cyan-400 flicker-text font-heading">
-                      COMING SOON
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* CARD 2: DHVANI */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 0.6, delay: 0.15 }}
-                className="glass p-8 rounded-3xl border border-white-05 bg-cyber-30 text-left shadow-2xl relative overflow-hidden group flex flex-col justify-between"
-              >
-                {/* Background accent glow */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-glow rounded-full blur-80 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-glow rounded-full blur-80 pointer-events-none" />
-
-                <div className="flex flex-col gap-5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">
-                        Wearable Tech &amp; Audio
-                      </span>
-                      <h3 className="text-2xl sm-text-3xl font-extrabold font-heading text-white tracking-tight mt-1 mb-2">
-                        DHVANI
-                      </h3>
-                      <p className="text-xs font-mono text-cyan-muted font-medium italic">
-                        Redefining Sound Transmission.
-                      </p>
-                    </div>
-
-                    <a
-                      href="https://mydhvani.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-secondary clickable p-2 rounded-xl flex items-center justify-center border border-white-08 text-cyan-400 hover:text-white transition-all duration-300"
-                      style={{ padding: '0.5rem', background: 'rgba(255, 255, 255, 0.02)' }}
-                    >
-                      <ExternalLink size={16} />
-                    </a>
-                  </div>
-
-                  <div className="flex flex-col gap-4 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    <p>
-                      Dhvani is an innovative bone conduction headphone system designed to redefine the way people experience sound. Unlike traditional headphones, Dhvani transmits audio vibrations directly through the cheekbones, leaving the ears open to surrounding sounds for a safer, more natural listening experience.
-                    </p>
-                    <p>
-                      Built with a blend of hardware engineering and smart software integration, the project combines embedded systems, Bluetooth connectivity, and mobile app integration to create a modern wearable audio solution suitable for everyday users, fitness enthusiasts, students, and professionals.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="border-t border-white-05 pt-5 mt-6 flex flex-col gap-4">
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3 font-heading">
-                      Tech Stack &amp; Focus
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        'Bone Conduction',
-                        'Embedded Systems',
-                        'Bluetooth IoT',
-                        'Hardware Design',
-                        'React Companion App',
-                      ].map((tech) => (
-                        <span
-                          key={tech}
-                          className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white-03 text-text-secondary border border-white-04"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center pt-2 border-t border-white-02">
-                    <span className="text-[10px] font-mono text-text-muted">
-                      Status: Incubation &amp; Testing
-                    </span>
-                    <a
-                      href="https://mydhvani.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:text-white transition-colors duration-300 font-heading"
-                    >
-                      <span>Visit Website</span>
-                      <ArrowRight size={12} />
-                    </a>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
         </div>
       </section>
 

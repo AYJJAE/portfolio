@@ -1146,10 +1146,10 @@
   }
 
   .mv-prof-link {
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     letter-spacing: 0.1em;
-    min-height: 32px;
-    padding: 0.28rem 0.65rem;
+    min-height: 44px;
+    padding: 0.45rem 0.78rem;
   }
 
   .mv-hero-layer {
@@ -1223,16 +1223,16 @@
   }
 
   .mv-btn-enter {
-    min-height: 40px;
-    padding: 0.62rem 1.2rem;
-    font-size: 0.62rem;
+    min-height: 44px;
+    padding: 0.68rem 1.25rem;
+    font-size: 0.64rem;
     letter-spacing: 0.14em;
   }
 
   .mv-btn-ghost {
-    min-height: 38px;
-    padding: 0.55rem 0.95rem;
-    font-size: 0.6rem;
+    min-height: 44px;
+    padding: 0.62rem 1rem;
+    font-size: 0.62rem;
     letter-spacing: 0.1em;
   }
 
@@ -1297,23 +1297,26 @@
     display: none;
   }
 
-  /* Compact sleek bottom audio pill on phone (shows song title cleanly without clutter) */
+  /* Compact sleek bottom audio pill on phone with 44px accessible touch targets */
   .mv-audio-bar {
-    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
-    left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    padding: 0.3rem 0.55rem;
-    min-height: 38px;
-    gap: 0.4rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    left: calc(0.65rem + env(safe-area-inset-left, 0px));
+    padding: 0.18rem 0.45rem;
+    min-height: 44px;
+    gap: 0.28rem;
+    max-width: calc(100vw - 118px);
   }
 
   .mv-audio-btn {
-    width: 28px;
-    height: 28px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
 
   .mv-audio-meta {
     display: flex;
-    max-width: 105px;
+    max-width: 92px;
     overflow: hidden;
   }
 
@@ -1336,20 +1339,69 @@
   }
 
   .mv-audio-loop-pill {
-    padding: 0.18rem 0.45rem;
-    font-size: 0.5rem;
+    min-height: 36px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.52rem;
   }
 
   .mv-spotify-drawer {
-    bottom: calc(3.85rem + env(safe-area-inset-bottom, 0px));
-    left: 0.75rem;
-    width: calc(100vw - 1.5rem);
+    bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
+    left: calc(0.65rem + env(safe-area-inset-left, 0px));
+    width: calc(100vw - 1.3rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 
   /* Hide redundant focus dock on phone so under-portal label stays clean & unobstructed */
   .mv-focus-dock {
     display: none;
   }
+
+  .mv-mobile-stepper {
+    display: flex;
+  }
+}
+
+/* Mobile 44px Portal Prev/Next Stepper (shown on touch/small screens in corridor mode) */
+.mv-mobile-stepper {
+  display: none;
+  position: fixed;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  right: calc(0.65rem + env(safe-area-inset-right, 0px));
+  z-index: 90;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.16rem;
+  border-radius: 999px;
+  background: rgba(6, 10, 22, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.mv-mobile-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.mv-mobile-step-btn:active {
+  background: rgba(251, 191, 36, 0.25);
+  transform: scale(0.94);
+}
+
+/* Global transitioning guard prevents stray ghost taps mid-warp */
+html[data-transitioning='true'] .mv-portal-anchor,
+html[data-transitioning='true'] .mv-focus-dock,
+html[data-transitioning='true'] .mv-mobile-stepper {
+  pointer-events: none !important;
 }
 
 /* Short Landscape Viewports (Smartphones rotated horizontally / Compact Split View) */

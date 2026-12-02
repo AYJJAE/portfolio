@@ -3,6 +3,9 @@ export type AppRouteView =
   | 'about'
   | 'achievements'
   | 'skills'
+  | 'journey'
+  | 'competitions'
+  | 'contact'
   | 'portfolio'
   | 'informal'
   | 'playground';
@@ -11,6 +14,9 @@ export type PortalGeometryArchetype =
   | 'memory'
   | 'vault'
   | 'neural'
+  | 'temporal'
+  | 'arena'
+  | 'commArray'
   | 'astrolabe'
   | 'eldritch'
   | 'lattice'
@@ -29,9 +35,10 @@ export interface PortalDefinition {
   subtitle: string;
   targetView: AppRouteView;
   sectionId?: string;
-  hash: string;
+  /** Clean canonical URL path (no # symbol), e.g. '/about', '/projects', '/journey' */
+  path: string;
   status: 'active' | 'future';
-  /** Exact normalized camera stop along the 10-segment universe spline (k / 10) */
+  /** Exact normalized camera stop along the 8-segment universe spline (k / 8) */
   scrollStop: number;
   /** World-space position in the 3D universe (spaced every 18 units along Z, framed at 15u ahead) */
   position: [number, number, number];
@@ -54,10 +61,15 @@ export interface PortalDefinition {
 }
 
 /**
- * Complete Multiverse Portal Registry (9 Portals along a 10-segment infinite corridor).
+ * Complete Multiverse Portal Registry (7 Active/Reserved Portals along an 8-segment infinite corridor).
+ * Upcoming & Informal portals have been archived and removed with zero empty gaps.
  * - Gate 01: About Me (Memory Universe)
- * - Gate 02: Playground (Future Dimension, brought forward to 2nd position)
- * - Gate 03: Previous Achievements (merged Projects & Certifications gateway)
+ * - Gate 02: Playground (Future Dimension — kept in 2nd position)
+ * - Gate 03: Previous Projects (The Legacy Vault)
+ * - Gate 04: Skills (The Neural Nexus)
+ * - Gate 05: Journey (Education & Leadership)
+ * - Gate 06: Competitions (The Arena)
+ * - Gate 07: Connect (Direct Signal & Links)
  */
 export const MULTIVERSE_PORTALS: PortalDefinition[] = [
   {
@@ -66,9 +78,9 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     label: 'About Me',
     subtitle: 'The Memory Universe · Story & Photos',
     targetView: 'about',
-    hash: '#about',
+    path: '/about',
     status: 'active',
-    scrollStop: 1 / 10,
+    scrollStop: 1 / 8,
     position: [-2.4, 0.7, -26],
     rotation: [0.05, 0.18, 0.03],
     scale: 1.24,
@@ -85,9 +97,9 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     label: 'Playground',
     subtitle: 'Future Dimension · Calibrating',
     targetView: 'playground',
-    hash: '#playground',
+    path: '/playground',
     status: 'future',
-    scrollStop: 2 / 10,
+    scrollStop: 2 / 8,
     position: [2.4, 0.55, -44],
     rotation: [-0.04, -0.2, 0.05],
     scale: 1.14,
@@ -105,9 +117,9 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     subtitle: 'The Legacy Vault · Engineering Archive',
     targetView: 'achievements',
     sectionId: 'projects',
-    hash: '#projects',
+    path: '/projects',
     status: 'active',
-    scrollStop: 3 / 10,
+    scrollStop: 3 / 8,
     position: [-2.5, 0.5, -62],
     rotation: [0.04, 0.2, -0.03],
     scale: 1.28,
@@ -125,9 +137,9 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     subtitle: 'The Neural Nexus · Technical Architecture',
     targetView: 'skills',
     sectionId: 'skills',
-    hash: '#skills',
+    path: '/skills',
     status: 'active',
-    scrollStop: 4 / 10,
+    scrollStop: 4 / 8,
     position: [2.5, 0.45, -80],
     rotation: [-0.06, -0.22, 0.04],
     scale: 1.24,
@@ -142,19 +154,19 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     id: 'experience',
     sectorCode: '05',
     label: 'Journey',
-    subtitle: 'Education & Leadership',
-    targetView: 'portfolio',
+    subtitle: 'The Temporal Continuum · 2014 → Present',
+    targetView: 'journey',
     sectionId: 'experience',
-    hash: '#experience',
+    path: '/journey',
     status: 'active',
-    scrollStop: 5 / 10,
+    scrollStop: 5 / 8,
     position: [-2.5, 0.7, -98],
     rotation: [0.05, 0.22, 0.04],
-    scale: 1.16,
-    primaryColor: '#10b981',
-    secondaryColor: '#06b6d4',
-    coreColor: '#021c16',
-    archetype: 'helix',
+    scale: 1.24,
+    primaryColor: '#8b5cf6',
+    secondaryColor: '#f59e0b',
+    coreColor: '#0c041c',
+    archetype: 'temporal',
     harmonicHz: 349.23,
     seed: 7.41,
   },
@@ -162,87 +174,57 @@ export const MULTIVERSE_PORTALS: PortalDefinition[] = [
     id: 'competitions',
     sectorCode: '06',
     label: 'Competitions',
-    subtitle: 'Competing Journey & Wins',
-    targetView: 'portfolio',
+    subtitle: 'The Arena · Championships & Hackathons',
+    targetView: 'competitions',
     sectionId: 'competitions',
-    hash: '#competitions',
+    path: '/competitions',
     status: 'active',
-    scrollStop: 6 / 10,
+    scrollStop: 6 / 8,
     position: [2.5, 0.5, -116],
     rotation: [-0.06, -0.22, -0.04],
-    scale: 1.18,
-    primaryColor: '#f43f5e',
-    secondaryColor: '#fb923c',
-    coreColor: '#26040c',
-    archetype: 'prism',
+    scale: 1.26,
+    primaryColor: '#ff1e3c',
+    secondaryColor: '#e2e8f0',
+    coreColor: '#1c0308',
+    archetype: 'arena',
     harmonicHz: 392.0,
     seed: 9.07,
   },
   {
-    id: 'upcoming',
-    sectorCode: '07',
-    label: 'Upcoming',
-    subtitle: 'Horizon Labs & Dhvani',
-    targetView: 'portfolio',
-    sectionId: 'upcoming',
-    hash: '#upcoming',
-    status: 'active',
-    scrollStop: 7 / 10,
-    position: [-2.5, 0.6, -134],
-    rotation: [0.07, 0.2, 0.03],
-    scale: 1.2,
-    primaryColor: '#a855f7',
-    secondaryColor: '#22d3ee',
-    coreColor: '#160428',
-    archetype: 'horizon',
-    harmonicHz: 440.0,
-    seed: 11.29,
-  },
-  {
     id: 'contact',
-    sectorCode: '08',
+    sectorCode: '07',
     label: 'Connect',
-    subtitle: 'Direct Signal & Links',
-    targetView: 'portfolio',
+    subtitle: 'The Communication Array · Deep-Space Signal',
+    targetView: 'contact',
     sectionId: 'contact',
-    hash: '#contact',
+    path: '/contact',
     status: 'active',
-    scrollStop: 8 / 10,
-    position: [2.4, 0.7, -152],
-    rotation: [-0.05, -0.2, 0.04],
-    scale: 1.15,
-    primaryColor: '#2dd4bf',
-    secondaryColor: '#60a5fa',
-    coreColor: '#031d1f',
-    archetype: 'beacon',
+    scrollStop: 7 / 8,
+    position: [-2.4, 0.65, -134],
+    rotation: [0.05, 0.2, 0.04],
+    scale: 1.24,
+    primaryColor: '#10b981',
+    secondaryColor: '#fef3c7',
+    coreColor: '#021510',
+    archetype: 'commArray',
     harmonicHz: 493.88,
     seed: 13.57,
   },
-  {
-    id: 'informal',
-    sectorCode: '09',
-    label: 'Informal',
-    subtitle: 'Valorant & Cinema Console',
-    targetView: 'informal',
-    hash: '#informal',
-    status: 'active',
-    scrollStop: 9 / 10,
-    position: [-2.3, 0.6, -170],
-    rotation: [0.04, 0.18, -0.06],
-    scale: 1.24,
-    primaryColor: '#ec4899',
-    secondaryColor: '#ff4655',
-    coreColor: '#210314',
-    archetype: 'rift',
-    harmonicHz: 523.25,
-    seed: 16.91,
-  },
 ];
 
-export function findPortalByHash(hash: string): PortalDefinition | undefined {
-  const clean = hash.toLowerCase().trim();
-  if (clean === '#projects' || clean === '#achievements' || clean === '#previous-projects') {
+export function findPortalByPath(rawPath: string): PortalDefinition | undefined {
+  const clean = rawPath.replace(/\/+$/, '').toLowerCase().trim() || '/';
+  if (clean === '/projects' || clean === '/achievements' || clean === '/previous-projects') {
     return MULTIVERSE_PORTALS.find((p) => p.id === 'projects');
   }
-  return MULTIVERSE_PORTALS.find((p) => p.hash === clean || `#${p.id}` === clean);
+  if (clean === '/competitions' || clean === '/arena') {
+    return MULTIVERSE_PORTALS.find((p) => p.id === 'competitions');
+  }
+  if (clean === '/contact' || clean === '/connect' || clean === '/comms' || clean === '/array') {
+    return MULTIVERSE_PORTALS.find((p) => p.id === 'contact');
+  }
+  if (clean === '/journey' || clean === '/experience' || clean === '/temporal' || clean === '/timeline') {
+    return MULTIVERSE_PORTALS.find((p) => p.id === 'experience');
+  }
+  return MULTIVERSE_PORTALS.find((p) => p.path === clean || `/${p.id}` === clean);
 }

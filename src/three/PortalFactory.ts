@@ -400,6 +400,236 @@ export function createPortalInstance(def: PortalDefinition): PortalInstance {
       break;
     }
 
+    case 'temporal': {
+      // Fourth-Dimensional Temporal Gateway (Journey: The Temporal Continuum):
+      // Concentric rotating chronometer rings, fractured mirror-dimension shards,
+      // deep-violet & warm-amber temporal filaments, and iridescent white gravity halo!
+      const voidVioletMat = new THREE.MeshStandardMaterial({
+        color: '#1b0d33',
+        emissive: '#3b0764',
+        emissiveIntensity: 0.55,
+        metalness: 0.92,
+        roughness: 0.18,
+      });
+      const violetTimeMat = new THREE.MeshStandardMaterial({
+        color: '#8b5cf6',
+        emissive: '#8b5cf6',
+        emissiveIntensity: 1.7,
+        metalness: 0.8,
+        roughness: 0.16,
+        transparent: true,
+        opacity: 0.94,
+      });
+      const amberTimeMat = new THREE.MeshStandardMaterial({
+        color: '#f59e0b',
+        emissive: '#f59e0b',
+        emissiveIntensity: 1.55,
+        metalness: 0.82,
+        roughness: 0.16,
+        transparent: true,
+        opacity: 0.9,
+      });
+      const iridescentMat = new THREE.MeshStandardMaterial({
+        color: '#f8fafc',
+        emissive: '#e9d5ff',
+        emissiveIntensity: 1.15,
+        metalness: 0.95,
+        roughness: 0.12,
+      });
+
+      // Concentric chronometer rings with counter-rotating tilts
+      const chronoOuter = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.085, 12, 72), voidVioletMat);
+      const chronoMid = new THREE.Mesh(new THREE.TorusGeometry(2.54, 0.036, 12, 72), violetTimeMat);
+      const chronoAmber = new THREE.Mesh(new THREE.TorusGeometry(3.02, 0.028, 12, 72), amberTimeMat);
+      chronoAmber.rotation.x = 0.24;
+
+      // Fractured Mirror-Dimension Geometric Shards (12 rotating tetrahedral / diamond facets)
+      const shardRing = new THREE.Group();
+      const shardGeo = new THREE.OctahedronGeometry(0.19, 0);
+      const tickGeo = new THREE.BoxGeometry(0.32, 0.04, 0.05);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const r = 3.16 + (i % 2) * 0.24;
+        const shard = new THREE.Mesh(
+          shardGeo,
+          i % 3 === 0 ? iridescentMat : i % 2 === 0 ? violetTimeMat : amberTimeMat
+        );
+        shard.position.set(Math.cos(a) * r, Math.sin(a) * r, (i % 2 === 0 ? 1 : -1) * 0.28);
+        shard.rotation.set(a * 0.6, a, a * 0.4);
+        shard.scale.set(1.25, 0.72, 0.65);
+        shardRing.add(shard);
+
+        if (i % 2 === 0) {
+          const tick = new THREE.Mesh(tickGeo, iridescentMat);
+          tick.position.set(Math.cos(a) * 2.86, Math.sin(a) * 2.86, 0.08);
+          tick.rotation.z = a;
+          shardRing.add(tick);
+        }
+      }
+
+      // Outer 4D Tesseract Wireframe Stabilizer Ring
+      const tesseractCage = new THREE.Mesh(new THREE.TorusGeometry(3.48, 0.02, 8, 8), iridescentMat);
+      tesseractCage.rotation.y = 0.3;
+
+      group.add(chronoOuter, chronoMid, chronoAmber, shardRing, tesseractCage);
+      rings.push(
+        { object: chronoOuter, speed: [0, 0, 0.2] },
+        { object: chronoMid, speed: [0, 0, -0.54] },
+        { object: chronoAmber, speed: [0.2, -0.26, 0.42] },
+        { object: shardRing, speed: [-0.12, 0.16, -0.48] },
+        { object: tesseractCage, speed: [0.18, 0.24, 0.3] }
+      );
+      break;
+    }
+
+    case 'arena': {
+      // Futuristic Tournament Arena Gateway (Competitions):
+      // Rotating black-titanium hexagonal frame, crimson energy fields, 6 mechanical lock pistons
+      // and animated bright-white / crimson light strips!
+      const titaniumMat = new THREE.MeshStandardMaterial({
+        color: '#14171f',
+        emissive: '#1f050a',
+        emissiveIntensity: 0.45,
+        metalness: 0.94,
+        roughness: 0.2,
+      });
+      const crimsonMat = new THREE.MeshStandardMaterial({
+        color: '#ff1e3c',
+        emissive: '#ff1e3c',
+        emissiveIntensity: 1.85,
+        metalness: 0.78,
+        roughness: 0.15,
+      });
+      const silverMat = new THREE.MeshStandardMaterial({
+        color: '#f1f5f9',
+        emissive: '#e2e8f0',
+        emissiveIntensity: 0.85,
+        metalness: 0.92,
+        roughness: 0.16,
+      });
+
+      const outerHex = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.1, 8, 6), titaniumMat);
+      const innerHexCrimson = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.044, 8, 6), crimsonMat);
+      innerHexCrimson.rotation.z = Math.PI / 6;
+
+      // 6 Mechanical Championship Lock Pistons + Animated Light Strips
+      const lockAssembly = new THREE.Group();
+      const pistonGeo = new THREE.BoxGeometry(0.42, 0.14, 0.16);
+      const stripGeo = new THREE.BoxGeometry(0.68, 0.036, 0.04);
+
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const piston = new THREE.Mesh(pistonGeo, i % 2 === 0 ? silverMat : titaniumMat);
+        piston.position.set(Math.cos(a) * 3.16, Math.sin(a) * 3.16, 0);
+        piston.rotation.z = a;
+        lockAssembly.add(piston);
+
+        const strip = new THREE.Mesh(stripGeo, crimsonMat);
+        strip.position.set(Math.cos(a + Math.PI / 6) * 3.04, Math.sin(a + Math.PI / 6) * 3.04, 0.14);
+        strip.rotation.z = a + Math.PI / 6 + Math.PI / 2;
+        lockAssembly.add(strip);
+      }
+
+      const stadiumRing = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.025, 10, 72), silverMat);
+      stadiumRing.rotation.x = 0.24;
+
+      group.add(outerHex, innerHexCrimson, lockAssembly, stadiumRing);
+      rings.push(
+        { object: outerHex, speed: [0, 0, 0.24] },
+        { object: innerHexCrimson, speed: [0, 0, -0.62] },
+        { object: lockAssembly, speed: [0, 0, 0.48] },
+        { object: stadiumRing, speed: [0.22, -0.26, -0.35] }
+      );
+      break;
+    }
+
+    case 'commArray': {
+      // Interstellar Communication Gateway (Contact: The Communication Array):
+      // Deep-obsidian & brushed-silver parabolic ring, emerald radio-wave arcs,
+      // warm-white telemetry beacons, and 3 orbiting micro-satellites with solar wings!
+      const obsidianMat = new THREE.MeshStandardMaterial({
+        color: '#0c1514',
+        emissive: '#031c15',
+        emissiveIntensity: 0.45,
+        metalness: 0.92,
+        roughness: 0.22,
+      });
+      const emeraldMat = new THREE.MeshStandardMaterial({
+        color: '#10b981',
+        emissive: '#10b981',
+        emissiveIntensity: 1.75,
+        metalness: 0.78,
+        roughness: 0.16,
+        transparent: true,
+        opacity: 0.94,
+      });
+      const silverDishMat = new THREE.MeshStandardMaterial({
+        color: '#e2e8f0',
+        emissive: '#94a3b8',
+        emissiveIntensity: 0.72,
+        metalness: 0.94,
+        roughness: 0.16,
+      });
+      const warmWhiteMat = new THREE.MeshStandardMaterial({
+        color: '#fffbeb',
+        emissive: '#fef3c7',
+        emissiveIntensity: 1.4,
+        metalness: 0.65,
+        roughness: 0.2,
+      });
+
+      // Outer brushed-silver parabolic dish aperture & obsidian collar
+      const outerCollar = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.09, 12, 72), obsidianMat);
+      const innerSilverRim = new THREE.Mesh(new THREE.TorusGeometry(2.52, 0.036, 12, 72), silverDishMat);
+
+      // Emerald radio-frequency segmented transmission arcs + 6 radial receiver struts
+      const signalRing = new THREE.Group();
+      const strutGeo = new THREE.BoxGeometry(0.44, 0.05, 0.06);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const arc = new THREE.Mesh(
+          new THREE.TorusGeometry(3.04, 0.038, 8, 22, Math.PI * 0.2),
+          i % 2 === 0 ? emeraldMat : warmWhiteMat
+        );
+        arc.rotation.z = a;
+        signalRing.add(arc);
+
+        const strut = new THREE.Mesh(strutGeo, silverDishMat);
+        strut.position.set(Math.cos(a) * 2.84, Math.sin(a) * 2.84, 0);
+        strut.rotation.z = a;
+        signalRing.add(strut);
+      }
+
+      // Orbiting 3 micro-satellite relay constellation with metallic solar wings
+      const satOrbitGroup = new THREE.Group();
+      const satRing = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.018, 10, 84), emeraldMat);
+      satOrbitGroup.add(satRing);
+
+      const satBodyGeo = new THREE.OctahedronGeometry(0.14, 0);
+      const satWingGeo = new THREE.BoxGeometry(0.56, 0.12, 0.02);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        const sat = new THREE.Group();
+        sat.position.set(Math.cos(a) * 3.42, Math.sin(a) * 3.42, (i % 2 === 0 ? 1 : -1) * 0.2);
+        sat.rotation.z = a + Math.PI / 2;
+
+        const body = new THREE.Mesh(satBodyGeo, warmWhiteMat);
+        const wings = new THREE.Mesh(satWingGeo, silverDishMat);
+        sat.add(body, wings);
+        satOrbitGroup.add(sat);
+      }
+      satOrbitGroup.rotation.x = 0.28;
+
+      group.add(outerCollar, innerSilverRim, signalRing, satOrbitGroup);
+      rings.push(
+        { object: outerCollar, speed: [0, 0, 0.16] },
+        { object: innerSilverRim, speed: [0, 0, -0.34] },
+        { object: signalRing, speed: [0, 0, 0.44] },
+        { object: satOrbitGroup, speed: [0.14, -0.2, 0.56] }
+      );
+      break;
+    }
+
     case 'astrolabe': {
       // Nested celestial armillary gyroscope rings (About Me)
       const r1 = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.045, 14, 96), primaryMat);

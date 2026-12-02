@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Play, Pause, Repeat, ChevronDown, ChevronUp } from 'lucide-react';
 import { audioEngine, type AudioStateSnapshot } from '../../audio/AudioEngine';
-import { AUDIO_TRACKS } from '../../config/audioTracks';
+import { AUDIO_TRACKS, MUSIC_ENABLED } from '../../config/audioTracks';
 
 interface SpotifyPlaybackUpdateEvent {
   data: {
@@ -36,7 +36,30 @@ declare global {
   }
 }
 
+/**
+ * Persistent Global Audio & Spotify Controller:
+ *  - Mounted ONCE for the entire application lifecycle (independent of page transitions).
+ *  - Eliminates stutter caused by repeated touch/pointer `play()` calls and duplicate timers.
+ *  - Never reloads the active Spotify track when re-rendering or navigating within the same song.
+ *  - Cleanly handles mobile backgrounding / visibility changes without overlapping playback.
+ *  - Respects 44px minimum touch targets on smartphones and tablets.
+ */
 export const AudioControls: React.FC = () => {
+  // Keep SFX one-shot unlock armed while music player & Spotify IFrame are disabled
+  useEffect(() => {
+    audioEngine.armSfxUnlock();
+  }, []);
+
+  // When background music is temporarily disabled, mount ZERO Spotify iframes, scripts,
+  // timers, or visible music UI so disabled music consumes zero CPU, memory, or network.
+  if (!MUSIC_ENABLED) {
+    return null;
+  }
+
+  return <AudioControlsInner />;
+};
+
+const AudioControlsInner: React.FC = () => {
   const [snap, setSnap] = useState<AudioStateSnapshot>(() => audioEngine.getState());
   const [spotifyPlaying, setSpotifyPlaying] = useState(false);
   const [spotifyReady, setSpotifyReady] = useState(false);
@@ -47,9 +70,11 @@ export const AudioControls: React.FC = () => {
   const loadedTrackIdRef = useRef<string | null>(null);
   const userPausedSpotifyRef = useRef(false);
   const spotifyPlayingRef = useRef(false);
+  const pendingAutoPlayRef = useRef(false);
   const lastLoopSeekMsRef = useRef(0);
+  const resumeTimerRef = useRef<number | null>(null);
 
-  // Resolve active Spotify track for the current page (falls back to Landing track if route has no custom Spotify ID)
+  // Resolve the active Spotify track (never switches during idle re-renders)
   const routeTrack = AUDIO_TRACKS[snap.currentRoute] || AUDIO_TRACKS.landing;
   const activeSpotifyTrack = routeTrack.spotifyTrackId ? routeTrack : AUDIO_TRACKS.landing;
   const desiredTrackId = activeSpotifyTrack.spotifyTrackId || '6pWgRkpqVfxnj3WuIcJ7WP';
@@ -59,14 +84,10 @@ export const AudioControls: React.FC = () => {
     return audioEngine.subscribe(setSnap);
   }, []);
 
-  // Initialize a single persistent Spotify IFrame controller (preserving autoplay activation across pages!)
+  // Mount ONE persistent Spotify IFrame controller for the entire app lifetime
   useEffect(() => {
     let cancelled = false;
-
-    const tryAutoplaySpotify = () => {
-      if (cancelled || userPausedSpotifyRef.current || spotifyPlayingRef.current) return;
-      spotifyCtrlRef.current?.play();
-    };
+    let firstGestureUnlocked = false;
 
     const mountController = (api: SpotifyIFrameAPI) => {
       if (cancelled || !spotifyMountRef.current || spotifyCtrlRef.current) return;
@@ -99,21 +120,22 @@ export const AudioControls: React.FC = () => {
           }
 
           controller.addListener('playback_update', (e) => {
+            if (cancelled) return;
             const { isPaused, position, duration } = e.data;
             const wasPaused = !spotifyPlayingRef.current;
             spotifyPlayingRef.current = !isPaused;
             setSpotifyPlaying(!isPaused);
 
-            // Auto-collapse drawer on mobile the instant playback starts so screen stays unobstructed
+            // Auto-collapse drawer on mobile the instant playback begins so UI stays clear
             if (wasPaused && !isPaused && window.innerWidth < 768) {
               setDrawerOpen(false);
             }
 
-            // Auto-loop active Spotify track seamlessly
-            if (duration > 0 && !userPausedSpotifyRef.current) {
-              const nearEnd = position >= duration - 750;
+            // Clean seamless loop ONLY while foregrounded and not user-paused
+            if (!document.hidden && duration > 0 && !userPausedSpotifyRef.current && !isPaused) {
+              const nearEnd = position >= duration - 650;
               const now = performance.now();
-              if (nearEnd && now - lastLoopSeekMsRef.current > 1500) {
+              if (nearEnd && now - lastLoopSeekMsRef.current > 2000) {
                 lastLoopSeekMsRef.current = now;
                 controller.seek(0);
                 controller.play();
@@ -122,30 +144,42 @@ export const AudioControls: React.FC = () => {
           });
 
           controller.addListener('ready', () => {
-            tryAutoplaySpotify();
+            if (cancelled) return;
+            if (pendingAutoPlayRef.current && !userPausedSpotifyRef.current && !spotifyPlayingRef.current) {
+              pendingAutoPlayRef.current = false;
+              controller.play();
+            }
           });
-          window.setTimeout(tryAutoplaySpotify, 250);
         }
       );
     };
 
-    const onFirstGesture = () => {
+    // STRICTLY ONE-SHOT first-gesture unlock (never fires repeatedly on subsequent taps/scrolls!)
+    const onSingleUnlockGesture = () => {
+      if (firstGestureUnlocked) return;
+      firstGestureUnlocked = true;
+      window.removeEventListener('pointerdown', onSingleUnlockGesture, true);
+      window.removeEventListener('keydown', onSingleUnlockGesture, true);
+
       if (userPausedSpotifyRef.current || spotifyPlayingRef.current) return;
-      tryAutoplaySpotify();
-      window.setTimeout(() => {
-        if (spotifyPlayingRef.current) {
-          window.removeEventListener('pointerdown', onFirstGesture);
-          window.removeEventListener('keydown', onFirstGesture);
-          window.removeEventListener('wheel', onFirstGesture);
-          window.removeEventListener('touchstart', onFirstGesture);
-        }
-      }, 350);
+      if (spotifyCtrlRef.current) {
+        spotifyCtrlRef.current.play();
+      } else {
+        pendingAutoPlayRef.current = true;
+      }
     };
 
-    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
-    window.addEventListener('keydown', onFirstGesture, { passive: true });
-    window.addEventListener('wheel', onFirstGesture, { passive: true });
-    window.addEventListener('touchstart', onFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', onSingleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onSingleUnlockGesture, { capture: true, passive: true });
+
+    // Handle mobile backgrounding & foreground return without restarting duplicate streams
+    const onVisibilityChange = () => {
+      if (!document.hidden && !userPausedSpotifyRef.current && spotifyPlayingRef.current) {
+        // Already playing; do nothing to avoid interrupting audio!
+        return;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     if (window.__SPOTIFY_IFRAME_API__) {
       mountController(window.__SPOTIFY_IFRAME_API__);
@@ -167,35 +201,43 @@ export const AudioControls: React.FC = () => {
 
     return () => {
       cancelled = true;
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
-      window.removeEventListener('wheel', onFirstGesture);
-      window.removeEventListener('touchstart', onFirstGesture);
+      if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current);
+      window.removeEventListener('pointerdown', onSingleUnlockGesture, true);
+      window.removeEventListener('keydown', onSingleUnlockGesture, true);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       spotifyCtrlRef.current?.destroy?.();
       spotifyCtrlRef.current = null;
     };
-    // Mount Spotify controller once for the lifetime of the app
+    // Strictly mount once for the entire app lifetime
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Seamlessly switch Spotify track & auto-play when navigating between Landing <-> About Me
+  // Clean single-shot track switch ONLY when desiredTrackId genuinely changes across pages
   useEffect(() => {
     const controller = spotifyCtrlRef.current;
     if (!controller || !spotifyReady) return;
     if (loadedTrackIdRef.current === desiredTrackId) return;
 
+    const shouldResume = !userPausedSpotifyRef.current && (spotifyPlayingRef.current || snap.hasInteracted);
     loadedTrackIdRef.current = desiredTrackId;
-    controller.loadUri(`spotify:track:${desiredTrackId}`);
-    if (!userPausedSpotifyRef.current) {
-      // Trigger play smoothly after URI load (with secondary check for seamless mobile transitions)
-      window.setTimeout(() => {
-        if (!userPausedSpotifyRef.current) controller.play();
-      }, 160);
-      window.setTimeout(() => {
-        if (!userPausedSpotifyRef.current && !spotifyPlayingRef.current) controller.play();
-      }, 480);
+
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
     }
-  }, [desiredTrackId, spotifyReady]);
+
+    controller.loadUri(`spotify:track:${desiredTrackId}`);
+
+    if (shouldResume) {
+      // Single clean play call after URI handoff — eliminates double-play stutter!
+      resumeTimerRef.current = window.setTimeout(() => {
+        resumeTimerRef.current = null;
+        if (!userPausedSpotifyRef.current && !spotifyPlayingRef.current && loadedTrackIdRef.current === desiredTrackId) {
+          controller.play();
+        }
+      }, 260);
+    }
+  }, [desiredTrackId, spotifyReady, snap.hasInteracted]);
 
   const handlePlayToggle = () => {
     if (!spotifyCtrlRef.current) {
@@ -209,11 +251,15 @@ export const AudioControls: React.FC = () => {
     } else {
       userPausedSpotifyRef.current = false;
       spotifyCtrlRef.current.play();
-      window.setTimeout(() => {
+      // If mobile Safari/Chrome requires a direct tap inside the Spotify iframe to unlock,
+      // gently open the mini-bar after 550ms ONLY if playback did not start.
+      if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = window.setTimeout(() => {
+        resumeTimerRef.current = null;
         if (!spotifyPlayingRef.current && !userPausedSpotifyRef.current) {
           setDrawerOpen(true);
         }
-      }, 450);
+      }, 550);
     }
   };
 
@@ -238,24 +284,30 @@ export const AudioControls: React.FC = () => {
               color: '#cbd5e1',
               cursor: 'pointer',
               display: 'inline-flex',
-              padding: '2px',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: '36px',
+              minHeight: '36px',
+              padding: '4px',
             }}
           >
-            <ChevronDown size={14} />
+            <ChevronDown size={15} />
           </button>
         </div>
         <div ref={spotifyMountRef} />
       </div>
 
-      <aside className="mv-audio-bar" aria-label="Spotify soundtrack controls">
+      <aside className="mv-audio-bar" aria-label="Global soundtrack and sound effects controls">
         <button
           type="button"
           className="mv-audio-btn"
           onClick={handlePlayToggle}
-          aria-label={spotifyPlaying ? `Pause ${activeSpotifyTrack.title}` : `Play ${activeSpotifyTrack.title}`}
+          aria-label={
+            spotifyPlaying ? `Pause ${activeSpotifyTrack.title}` : `Play ${activeSpotifyTrack.title}`
+          }
           title={spotifyPlaying ? 'Pause Soundtrack' : 'Play Soundtrack (Loop)'}
         >
-          {spotifyPlaying ? <Pause size={13} /> : <Play size={13} />}
+          {spotifyPlaying ? <Pause size={14} /> : <Play size={14} />}
         </button>
 
         <div
@@ -273,10 +325,22 @@ export const AudioControls: React.FC = () => {
             {spotifyPlaying
               ? 'Looping · Spotify'
               : spotifyReady
-                ? `${activeSpotifyTrack.subtitle}`
+                ? activeSpotifyTrack.subtitle
                 : 'Loading Spotify...'}
           </span>
         </div>
+
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={snap.isMuted ? 0 : snap.volume}
+          onChange={(e) => audioEngine.setVolume(parseFloat(e.target.value))}
+          className="mv-audio-slider"
+          aria-label="Sound effects volume"
+          title="Adjust SFX & Audio Volume"
+        />
 
         <button
           type="button"
@@ -285,19 +349,19 @@ export const AudioControls: React.FC = () => {
           aria-expanded={drawerOpen}
           title={`Show or hide Spotify player (${activeSpotifyTrack.title})`}
         >
-          <Repeat size={10} />
+          <Repeat size={11} />
           <span>Spotify</span>
-          {drawerOpen ? <ChevronDown size={10} /> : <ChevronUp size={10} />}
+          {drawerOpen ? <ChevronDown size={11} /> : <ChevronUp size={11} />}
         </button>
 
         <button
           type="button"
           className="mv-audio-btn"
           onClick={() => audioEngine.toggleMute()}
-          aria-label={snap.isMuted ? 'Unmute portal SFX' : 'Mute portal SFX'}
-          title={snap.isMuted ? 'Unmute Portal SFX' : 'Mute Portal SFX'}
+          aria-label={snap.isMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+          title={snap.isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
         >
-          {snap.isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+          {snap.isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
         </button>
       </aside>
     </>

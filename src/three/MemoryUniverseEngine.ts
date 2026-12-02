@@ -5,6 +5,11 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { MEMORY_PHOTOGRAPHS, type MemoryPhotograph } from '../config/aboutMemories';
 import {
+  AdaptiveFramePacer,
+  detectGpuQualityProfile,
+  disposeThreeResources,
+} from './gpuQuality';
+import {
   CinematicPostShader,
   LENSING_HALO_FRAGMENT_SHADER,
   LENSING_HALO_VERTEX_SHADER,
@@ -193,12 +198,8 @@ export class MemoryUniverseEngine {
   private isPaused = false;
   private frameCounter = 0;
 
-  private emaFrameMs = 8.33;
+  private pacer: AdaptiveFramePacer;
   private currentDpr: number;
-  private maxDpr: number;
-  private minDpr = 0.75;
-  private highLoadFrames = 0;
-  private lowLoadFrames = 0;
   private isCoarsePointer: boolean;
   private baseFov = 54;
   private viewportW = 1280;
@@ -287,20 +288,19 @@ export class MemoryUniverseEngine {
   constructor(container: HTMLElement, callbacks: MemoryEngineCallbacks = {}) {
     this.container = container;
     this.callbacks = callbacks;
-    this.isCoarsePointer =
-      window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
+    const quality = detectGpuQualityProfile();
+    this.pacer = new AdaptiveFramePacer('MemoryUniverseEngine', quality);
+    this.isCoarsePointer = quality.isCoarsePointer;
+    this.currentDpr = this.pacer.currentDpr;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     this.viewportW = width;
     this.viewportH = height;
 
-    const deviceDpr = window.devicePixelRatio || 1;
-    this.maxDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.5 : 1.75);
-    this.currentDpr = Math.min(deviceDpr, this.isCoarsePointer ? 1.25 : 1.5);
-
     this.renderer = new THREE.WebGLRenderer({
-      antialias: false,
+      antialias: !quality.usePostProcessing,
       powerPreference: 'high-performance',
       alpha: false,
       stencil: false,
@@ -308,7 +308,7 @@ export class MemoryUniverseEngine {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(this.currentDpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = quality.usePostProcessing ? 1.08 : 1.18;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
@@ -804,8 +804,8 @@ export class MemoryUniverseEngine {
     window.visualViewport?.addEventListener('resize', this.handleResize, { passive: true });
     document.addEventListener('visibilitychange', this.handleVisibility);
 
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
-    window.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
     window.addEventListener('pointerup', this.handlePointerUp, { passive: true });
     window.addEventListener('pointercancel', this.handlePointerReset, { passive: true });
     document.addEventListener('pointerleave', this.handlePointerReset, { passive: true });
@@ -892,7 +892,7 @@ export class MemoryUniverseEngine {
     }
 
     if (e.pointerId === this.activeTouchId) {
-      const wasTap = this.touchMaxDist < 12 && e.target === this.renderer.domElement;
+      const wasTap = this.touchMaxDist < 16 && e.target === this.renderer.domElement;
       this.activeTouchId = null;
       this.pointerTarget.set(0, 0);
       this.pointerActive = false;
@@ -1178,6 +1178,7 @@ export class MemoryUniverseEngine {
   }
 
   private start(): void {
+    this.pacer.publishGlobalTelemetry(this.renderer);
     const tick = () => {
       if (this.disposed || this.isPaused) {
         this.rafId = null;
@@ -1192,32 +1193,12 @@ export class MemoryUniverseEngine {
       const dt = Math.min(Math.max(rawMs / 1000, 0.001), 0.05);
       const elapsed = (nowMs - this.startTimeMs) / 1000;
 
-      if (this.frameCounter > 20) {
-        this.emaFrameMs = this.emaFrameMs * 0.92 + Math.min(rawMs, 60) * 0.08;
-        const limit = this.isCoarsePointer ? 19.5 : 13.5;
-        const lowLimit = this.isCoarsePointer ? 11.5 : 7.5;
-        if (this.emaFrameMs > limit && this.currentDpr > this.minDpr) {
-          this.highLoadFrames++;
-          this.lowLoadFrames = 0;
-          if (this.highLoadFrames > 45) {
-            this.highLoadFrames = 0;
-            this.currentDpr = Math.max(this.minDpr, this.currentDpr - 0.15);
-            this.renderer.setPixelRatio(this.currentDpr);
-            this.composer.setPixelRatio(this.currentDpr);
-            this.bokehUniforms.uPixelRatio.value = this.currentDpr;
-          }
-        } else if (this.emaFrameMs < lowLimit && this.currentDpr < this.maxDpr) {
-          this.lowLoadFrames++;
-          this.highLoadFrames = 0;
-          if (this.lowLoadFrames > 140) {
-            this.lowLoadFrames = 0;
-            this.currentDpr = Math.min(this.maxDpr, this.currentDpr + 0.1);
-            this.renderer.setPixelRatio(this.currentDpr);
-            this.composer.setPixelRatio(this.currentDpr);
-            this.bokehUniforms.uPixelRatio.value = this.currentDpr;
-          }
-        }
-      }
+      this.pacer.sample(rawMs, (nextDpr) => {
+        this.currentDpr = nextDpr;
+        this.renderer.setPixelRatio(this.currentDpr);
+        this.composer.setPixelRatio(this.currentDpr);
+        this.bokehUniforms.uPixelRatio.value = this.currentDpr;
+      });
 
       this.skyUniforms.uTime.value = elapsed;
       this.bokehUniforms.uTime.value = elapsed;
@@ -1231,7 +1212,11 @@ export class MemoryUniverseEngine {
       }
 
       this.updateSceneObjects(dt, elapsed);
-      this.composer.render();
+      if (this.pacer.postProcessingEnabled) {
+        this.composer.render();
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
     };
 
     this.rafId = requestAnimationFrame(tick);
@@ -1248,25 +1233,13 @@ export class MemoryUniverseEngine {
     window.removeEventListener('orientationchange', this.handleResize);
     window.visualViewport?.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibility);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     window.removeEventListener('pointermove', this.handlePointerMove);
-    window.removeEventListener('pointerdown', this.handlePointerDown);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerReset);
     document.removeEventListener('pointerleave', this.handlePointerReset);
     window.removeEventListener('blur', this.handlePointerReset);
 
-    this.scene.traverse((obj) => {
-      if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line || obj instanceof THREE.LineSegments) {
-        obj.geometry?.dispose();
-        if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-        else obj.material?.dispose();
-      }
-    });
-
-    this.composer.dispose();
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentElement === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
+    disposeThreeResources(this.scene, this.renderer, this.composer, this.container);
   }
 }

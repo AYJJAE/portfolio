@@ -22,6 +22,8 @@ import { portfolioData } from '../config/portfolio';
 import { GithubIcon } from '../components/BrandIcons';
 import { LegacyVaultEngine } from '../three/LegacyVaultEngine';
 import { isWebGLAvailable } from '../three/UniverseEngine';
+import { isTargetInsideInteractiveOrScrollable } from '../three/gpuQuality';
+import { transitionController } from '../controllers/PortalTransitionController';
 import { audioEngine } from '../audio/AudioEngine';
 import './AchievementsVaultPage.css';
 
@@ -151,19 +153,28 @@ export const AchievementsVaultPage: React.FC<AchievementsVaultPageProps> = ({
   }, []);
 
   const triggerReturnToMultiverse = useCallback(() => {
-    if (isReturningRef.current) return;
-    audioEngine.playReverseWarp(246.94);
+    if (isReturningRef.current || transitionController.isTransitioning()) return;
 
     if (!use3D || !engineRef.current) {
       onFallbackReturnRef.current();
       return;
     }
 
+    const tid = transitionController.begin({
+      targetView: 'landing',
+      label: 'Multiverse Hub',
+      warpSfx: () => audioEngine.playReverseWarp(246.94),
+    });
+    if (tid === null) return;
+
     const started = engineRef.current.triggerReturnWarp(
       () => {
-        onReturnMidpointRef.current();
+        transitionController.commitMidpoint(tid, 'landing', () => {
+          onReturnMidpointRef.current();
+        });
       },
       () => {
+        transitionController.finish(tid);
         isReturningRef.current = false;
         setIsReturning(false);
       }
@@ -174,6 +185,8 @@ export const AchievementsVaultPage: React.FC<AchievementsVaultPageProps> = ({
       setIsReturning(true);
       setInspectedExhibit(null);
       setIndexOpen(false);
+    } else {
+      transitionController.finish(tid);
     }
   }, [use3D]);
 
@@ -264,12 +277,14 @@ export const AchievementsVaultPage: React.FC<AchievementsVaultPageProps> = ({
 
     let tStartX = 0;
     let tStartY = 0;
+    let tTarget: EventTarget | null = null;
     let tConsumed = false;
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       tStartX = e.touches[0].clientX;
       tStartY = e.touches[0].clientY;
+      tTarget = e.target;
       tConsumed = false;
     };
 
@@ -277,9 +292,16 @@ export const AchievementsVaultPage: React.FC<AchievementsVaultPageProps> = ({
       if (tConsumed || inspectedRef.current || indexOpenRef.current || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - tStartX;
       const dy = e.touches[0].clientY - tStartY;
-      if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
+      // Never hijack finger scrolling inside project plaques, drawers, or audio controls!
+      if (isTargetInsideInteractiveOrScrollable(tTarget, dy)) return;
       tConsumed = true;
       stepStopRef.current(dy < 0 ? 1 : -1);
+    };
+
+    const onTouchCancel = () => {
+      tConsumed = true;
+      tTarget = null;
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -314,12 +336,14 @@ export const AchievementsVaultPage: React.FC<AchievementsVaultPageProps> = ({
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchcancel', onTouchCancel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [use3D, closeInspector, cycleInspector, openInspector]);

@@ -25,6 +25,7 @@ import {
 } from '../config/neuralNexus';
 import { NeuralNexusEngine, type NexusChamber } from '../three/NeuralNexusEngine';
 import { isWebGLAvailable } from '../three/UniverseEngine';
+import { transitionController } from '../controllers/PortalTransitionController';
 import { audioEngine } from '../audio/AudioEngine';
 import './SkillsNexusPage.css';
 
@@ -75,19 +76,28 @@ export const SkillsNexusPage: React.FC<SkillsNexusPageProps> = ({
   }, []);
 
   const triggerReturnToMultiverse = useCallback(() => {
-    if (isReturningRef.current) return;
-    audioEngine.playReverseWarp(329.63);
+    if (isReturningRef.current || transitionController.isTransitioning()) return;
 
     if (!use3D || !engineRef.current || viewMode !== '3d') {
       onFallbackReturnRef.current();
       return;
     }
 
+    const tid = transitionController.begin({
+      targetView: 'landing',
+      label: 'Multiverse Hub',
+      warpSfx: () => audioEngine.playReverseWarp(329.63),
+    });
+    if (tid === null) return;
+
     const started = engineRef.current.triggerReturnWarp(
       () => {
-        onReturnMidpointRef.current();
+        transitionController.commitMidpoint(tid, 'landing', () => {
+          onReturnMidpointRef.current();
+        });
       },
       () => {
+        transitionController.finish(tid);
         isReturningRef.current = false;
         setIsReturning(false);
       }
@@ -98,6 +108,8 @@ export const SkillsNexusPage: React.FC<SkillsNexusPageProps> = ({
       setIsReturning(true);
       setSelectedSkill(null);
       setInspectedCert(null);
+    } else {
+      transitionController.finish(tid);
     }
   }, [use3D, viewMode]);
 
@@ -542,7 +554,7 @@ export const SkillsNexusPage: React.FC<SkillsNexusPageProps> = ({
                         return (
                           <a
                             key={pid}
-                            href={proj.demoUrl || '#projects'}
+                            href={proj.demoUrl || '/projects'}
                             target={proj.demoUrl ? '_blank' : undefined}
                             rel={proj.demoUrl ? 'noopener noreferrer' : undefined}
                             className="nexus-proj-row"

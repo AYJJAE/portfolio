@@ -802,9 +802,9 @@
   }
 
   .mem-return-pill {
-    min-height: 34px;
-    padding: 0.32rem 0.75rem;
-    font-size: 0.56rem;
+    min-height: 44px;
+    padding: 0.42rem 0.85rem;
+    font-size: 0.58rem;
   }
 
   .mem-chapter-badge {
@@ -863,9 +863,9 @@
 
   .mem-btn-warm,
   .mem-btn-subtle {
-    min-height: 38px;
-    padding: 0.55rem 1rem;
-    font-size: 0.58rem;
+    min-height: 44px;
+    padding: 0.58rem 1.05rem;
+    font-size: 0.6rem;
   }
 
   .mem-story-shell.align-left,
@@ -928,9 +928,14 @@
     gap: 0.35rem;
   }
 
+  .mem-lightbox-close {
+    width: 44px;
+    height: 44px;
+  }
+
   .mem-step-btn {
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
   }
 
   .mem-step-label {
